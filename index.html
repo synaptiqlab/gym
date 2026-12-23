@@ -425,9 +425,15 @@
 
     .exercise-name {
       font-size: 15px;
-      font-weight: 700;
+      font-weight: 400;
       line-height: 1.35;
-      color: var(--text-primary);
+      color: rgba(240, 246, 252, 0.9);
+      transition: color 0.15s ease;
+    }
+
+    .exercise-card.open .exercise-name {
+      font-weight: 700;
+      color: #ffffff;
     }
 
     .exercise-meta {
