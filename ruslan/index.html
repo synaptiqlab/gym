@@ -1,0 +1,2479 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Gym Coach | Дневник тренировок</title>
+  
+  <!-- Шрифты и иконки -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <style>
+    :root {
+      --bg-main: #0d1117;
+      --bg-card: #161b22;
+      --bg-input: #21262d;
+      --border: #30363d;
+      --text-primary: #f0f6fc;
+      --text-secondary: #8b949e;
+      --accent-green: #2ea043;
+      --accent-green-bright: #3fb950;
+      --accent-blue: #58a6ff;
+      --accent-orange: #f0883e;
+      --accent-red: #f85149;
+      --shadow-sm: 0 2px 8px rgba(0,0,0,0.3);
+      --shadow-md: 0 8px 24px rgba(0,0,0,0.45);
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 18px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-main);
+      color: var(--text-primary);
+      min-height: 100vh;
+      padding-bottom: 110px; /* место под нижнюю панель */
+      user-select: none;
+    }
+
+    /* Верхняя панель (Header) — закреплена сверху вместе с прогрессом и таймером */
+    .header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(13, 17, 23, 0.95);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 16px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .logo-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #1f6feb, #8957e5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      box-shadow: 0 4px 12px rgba(31, 111, 235, 0.35);
+    }
+
+    .logo-title {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+      line-height: 1.2;
+    }
+
+    .logo-subtitle {
+      font-size: 11px;
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    .settings-btn {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 16px;
+      transition: all 0.2s;
+    }
+
+    .settings-btn:active {
+      transform: scale(0.92);
+      border-color: var(--text-primary);
+    }
+
+    /* Переключатель блоков (Tabs) */
+    .block-selector {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: var(--bg-card);
+      padding: 4px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+    }
+
+    .block-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      padding: 9px 0;
+      font-size: 14px;
+      font-weight: 700;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .block-btn.active {
+      background: #1f6feb;
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(31, 111, 235, 0.4);
+    }
+
+    /* Инфо-панель: даты прошлой и сегодняшней тренировок (чистый текст, по краям) */
+    .info-bar {
+      padding: 10px 18px 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .workout-date {
+      font-size: 13px;
+      color: var(--text-secondary);
+      font-weight: 600;
+    }
+
+    .date-text {
+      font-size: 12px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: baseline;
+      gap: 4px;
+      white-space: nowrap;
+    }
+
+    .prev-date-text {
+      color: #c9d1d9;
+    }
+
+    .today-date-text {
+      color: #3fb950;
+      text-align: right;
+    }
+
+    .badge-lbl {
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    /* Индикатор автосохранения / синхронизации */
+    .sync-status-badge {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 20px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.25s ease;
+      background: rgba(31, 111, 235, 0.12);
+      color: #58a6ff;
+      border: 1px solid rgba(31, 111, 235, 0.3);
+    }
+    .sync-status-badge.saving {
+      background: rgba(240, 136, 62, 0.15);
+      color: #f0883e;
+      border-color: rgba(240, 136, 62, 0.4);
+    }
+    .sync-status-badge.synced {
+      background: rgba(46, 160, 67, 0.15);
+      color: #3fb950;
+      border-color: rgba(46, 160, 67, 0.4);
+    }
+    .sync-status-badge.error {
+      background: rgba(248, 81, 73, 0.15);
+      color: #f85149;
+      border-color: rgba(248, 81, 73, 0.4);
+    }
+
+    /* Прогресс тренировки (внутри закреплённой шапки) */
+    .progress-section {
+      padding: 0;
+    }
+
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--text-secondary);
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 5px;
+      background: var(--bg-card);
+      border-radius: 3px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #1f6feb, var(--accent-green-bright));
+      width: 0%;
+      border-radius: 3px;
+      transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    /* Таймер отдыха (внутри закреплённой шапки, с местом под надпись сверху) */
+    .rest-timer-bar {
+      margin: 0;
+      background: linear-gradient(135deg, #101913, #152219);
+      border: 1px solid rgba(48, 54, 61, 0.9);
+      border-radius: var(--radius-sm);
+      padding: 8px 12px;
+      min-height: 54px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .rest-timer-bar.timer-active {
+      border-color: rgba(63, 185, 80, 0.55);
+      box-shadow: 0 2px 14px rgba(46, 160, 67, 0.22);
+    }
+
+    .timer-display {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .timer-icon {
+      font-size: 18px;
+      color: var(--text-secondary);
+      transition: color 0.2s ease;
+    }
+
+    .rest-timer-bar.timer-active .timer-icon {
+      color: var(--accent-green-bright);
+    }
+
+    .timer-text-group {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .timer-status-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      line-height: 1.15;
+      margin-bottom: 2px;
+      transition: color 0.2s ease;
+    }
+
+    .rest-timer-bar.timer-active .timer-status-label {
+      color: #7ee787;
+    }
+
+    .timer-value {
+      font-size: 18px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.1;
+      color: #fff;
+      transition: color 0.2s ease, text-shadow 0.2s ease;
+    }
+
+    .rest-timer-bar.timer-active .timer-value {
+      color: var(--accent-green-bright);
+      text-shadow: 0 0 12px rgba(63, 185, 80, 0.45);
+    }
+
+    .timer-buttons {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 2px;
+    }
+
+    /* Единый сегментированный переключатель 90с / 120с / 180с с плавно скользящей подсветкой */
+    .timer-segment {
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      padding: 2px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .timer-segment-slider {
+      position: absolute;
+      top: 2px;
+      bottom: 2px;
+      left: 2px;
+      width: calc((100% - 4px) / 3);
+      background: rgba(46, 160, 67, 0.28);
+      border: none;
+      border-radius: 6px;
+      pointer-events: none;
+      transition: transform 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+      z-index: 0;
+    }
+
+    .timer-seg-btn {
+      position: relative;
+      z-index: 1;
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      padding: 5px 8px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: color 0.2s ease;
+    }
+
+    .timer-seg-btn.active {
+      color: #7ee787;
+    }
+
+    .timer-btn {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      padding: 6px 9px;
+      font-size: 12px;
+      font-weight: 700;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .timer-btn:active {
+      transform: scale(0.95);
+    }
+
+    #timer-toggle-btn {
+      background: var(--accent-green);
+      border-color: var(--accent-green-bright);
+      color: #fff;
+      min-width: 38px;
+    }
+
+    #timer-toggle-btn.running {
+      background: var(--accent-orange);
+      border-color: #ffa657;
+      color: #fff;
+      box-shadow: 0 2px 8px rgba(240, 136, 62, 0.4);
+    }
+
+    /* Список упражнений */
+    .exercise-list {
+      padding: 6px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* Карточка упражнения (Аккордеон) */
+    .exercise-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .exercise-card.completed {
+      border-color: rgba(46, 160, 67, 0.45);
+    }
+
+    .exercise-header {
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      background: var(--bg-card);
+      gap: 10px;
+    }
+
+    .exercise-title-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex: 1;
+    }
+
+    .exercise-num {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--bg-input);
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .exercise-card.completed .exercise-num {
+      background: rgba(46, 160, 67, 0.2);
+      color: var(--accent-green-bright);
+    }
+
+    .exercise-name {
+      font-size: 15px;
+      font-weight: 400;
+      line-height: 1.35;
+      color: rgba(240, 246, 252, 0.9);
+      transition: color 0.15s ease;
+    }
+
+    .exercise-card.open .exercise-name {
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .exercise-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .exercise-badge {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 12px;
+      background: var(--bg-input);
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .exercise-card.completed .exercise-badge {
+      background: rgba(46, 160, 67, 0.2);
+      color: var(--accent-green-bright);
+    }
+
+    .accordion-arrow {
+      font-size: 13px;
+      color: var(--text-secondary);
+      transition: transform 0.25s ease;
+    }
+
+    .exercise-card.open .accordion-arrow {
+      transform: rotate(180deg);
+    }
+
+    /* Содержимое аккордеона */
+    .exercise-content {
+      display: none;
+      padding: 0 16px 16px;
+      border-top: 1px solid rgba(48, 54, 61, 0.6);
+      background: rgba(13, 17, 23, 0.4);
+    }
+
+    .exercise-card.open .exercise-content {
+      display: block;
+    }
+
+    /* Шапка таблицы подходов */
+    .sets-header {
+      display: grid;
+      grid-template-columns: 28px 0.85fr 1.25fr 46px;
+      gap: 6px;
+      padding: 10px 0 6px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .sets-header div:nth-child(1) {
+      text-align: center;
+    }
+
+    .sets-header div:nth-child(2) {
+      text-align: center;
+    }
+
+    .sets-header div:nth-child(3) {
+      text-align: center;
+    }
+
+    .sets-header div:nth-child(4) {
+      text-align: right;
+    }
+
+    /* Строка подхода */
+    .set-row {
+      display: grid;
+      grid-template-columns: 28px 0.85fr 1.25fr 46px;
+      gap: 6px;
+      align-items: center;
+      padding: 8px 0;
+      border-bottom: 1px solid rgba(48, 54, 61, 0.35);
+    }
+
+    .set-row:last-child {
+      border-bottom: none;
+    }
+
+    .set-number {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Прошлый результат — спокойный плоский текст, без вида кнопки */
+    .set-prev-text {
+      font-size: 13px;
+      font-weight: 500;
+      color: rgba(139, 148, 158, 0.68);
+      text-align: center;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      padding: 4px 2px;
+    }
+
+    /* Блок «Сегодня»: спокойный вес + чёткое окошечко повторов */
+    .set-today-split {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+
+    .set-weight-text {
+      font-size: 14px;
+      font-weight: 600;
+      color: rgba(240, 246, 252, 0.78);
+      padding: 4px 2px;
+      cursor: pointer;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .set-row.completed .set-weight-text {
+      color: rgba(175, 245, 180, 0.82);
+    }
+
+    .set-sep {
+      font-size: 13px;
+      font-weight: 600;
+      color: rgba(139, 148, 158, 0.65);
+      pointer-events: none;
+    }
+
+    .set-reps-chip {
+      min-width: 44px;
+      height: 36px;
+      padding: 0 8px;
+      background: var(--bg-input);
+      border: 1px solid #484f58;
+      border-radius: var(--radius-sm);
+      color: #ffffff;
+      font-size: 15px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      -webkit-user-select: none;
+      user-select: none;
+      transition: all 0.15s ease;
+    }
+
+    .set-reps-chip:active,
+    .set-reps-chip.scrubbing {
+      transform: scale(0.95);
+      border-color: var(--accent-blue);
+      box-shadow: 0 0 0 2px rgba(88, 166, 255, 0.25);
+    }
+
+    .set-row.completed .set-reps-chip {
+      border-color: rgba(46, 160, 67, 0.55);
+      color: #aff5b4;
+      background: rgba(46, 160, 67, 0.14);
+    }
+
+    /* Встроенный плавающий барабан повторений прямо над ячейкой (зажал → прокрутил → отпустил) */
+    .inline-drum-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 140;
+      display: none;
+      background: transparent;
+    }
+
+    .inline-drum-backdrop.active {
+      display: block;
+    }
+
+    .inline-reps-drum {
+      position: fixed;
+      z-index: 150;
+      width: 66px;
+      height: 156px;
+      border-radius: 14px;
+      background: rgba(22, 27, 34, 0.97);
+      border: 1px solid rgba(88, 166, 255, 0.55);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(255, 255, 255, 0.06) inset;
+      overflow: hidden;
+      display: none;
+      touch-action: none;
+      -webkit-user-select: none;
+      user-select: none;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+
+    .inline-reps-drum.active {
+      display: block;
+      animation: drumPopIn 0.12s ease-out;
+    }
+
+    @keyframes drumPopIn {
+      from { opacity: 0; transform: scale(0.88); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .inline-drum-highlight {
+      position: absolute;
+      top: 60px;
+      left: 5px;
+      right: 5px;
+      height: 36px;
+      border-radius: 8px;
+      background: rgba(31, 111, 235, 0.22);
+      border: 1px solid rgba(88, 166, 255, 0.5);
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .inline-drum-fade-top,
+    .inline-drum-fade-bottom {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 48px;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .inline-drum-fade-top {
+      top: 0;
+      background: linear-gradient(to bottom, rgba(22, 27, 34, 0.98), rgba(22, 27, 34, 0));
+    }
+
+    .inline-drum-fade-bottom {
+      bottom: 0;
+      background: linear-gradient(to top, rgba(22, 27, 34, 0.98), rgba(22, 27, 34, 0));
+    }
+
+    .inline-drum-track {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 0;
+      will-change: transform;
+      z-index: 0;
+    }
+
+    .inline-drum-item {
+      height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+      cursor: pointer;
+    }
+
+    .inline-drum-item.active {
+      font-size: 20px;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .wheel-modal-card {
+      max-width: 340px;
+      padding: 20px;
+    }
+
+    .wheel-subtitle {
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-bottom: 14px;
+    }
+
+    /* Поле ввода плана на сегодня */
+    .set-input-box {
+      position: relative;
+    }
+
+    .set-input {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 9px 6px;
+      font-size: 14px;
+      font-weight: 700;
+      color: #fff;
+      text-align: center;
+      transition: all 0.2s;
+    }
+
+    .set-input:focus {
+      outline: none;
+      border-color: #58a6ff;
+      background: #28303b;
+      box-shadow: 0 0 0 2px rgba(88, 166, 255, 0.2);
+    }
+
+    .set-row.completed .set-input {
+      border-color: rgba(46, 160, 67, 0.5);
+      color: #aff5b4;
+      background: rgba(46, 160, 67, 0.1);
+    }
+
+    .plus2-indicator {
+      position: absolute;
+      top: -6px;
+      right: -4px;
+      background: var(--accent-orange);
+      color: #000;
+      font-size: 9px;
+      font-weight: 800;
+      padding: 1px 4px;
+      border-radius: 4px;
+      line-height: 1;
+      pointer-events: none;
+    }
+
+    /* Кнопка-галочка */
+    .set-check-btn {
+      width: 44px;
+      height: 38px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-input);
+      color: var(--text-secondary);
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      justify-self: end;
+    }
+
+    .set-check-btn:active {
+      transform: scale(0.9);
+    }
+
+    .set-row.completed .set-check-btn {
+      background: var(--accent-green);
+      border-color: var(--accent-green-bright);
+      color: #fff;
+      box-shadow: 0 2px 8px rgba(46, 160, 67, 0.4);
+    }
+
+    /* Нижняя плавающая панель завершения */
+    .bottom-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 50;
+      background: rgba(13, 17, 23, 0.94);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-top: 1px solid var(--border);
+      padding: 12px 18px 20px;
+    }
+
+    .finish-btn {
+      position: relative;
+      overflow: hidden;
+      width: 100%;
+      background: var(--bg-card);
+      color: #7ee787;
+      border: 1px solid rgba(63, 185, 80, 0.5);
+      border-radius: var(--radius-md);
+      padding: 11px 14px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: none;
+      transition: border-color 0.25s ease, color 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+    }
+
+    .finish-progress-fill {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      width: 0%;
+      background: rgba(46, 160, 67, 0.28);
+      pointer-events: none;
+      z-index: 0;
+      transition: width 0.35s cubic-bezier(0.4, 0, 0.2, 1), background 0.25s ease;
+    }
+
+    .finish-btn-content {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      text-align: center;
+      line-height: 1.25;
+    }
+
+    .finish-line-top {
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: 0.1px;
+      transition: font-size 0.2s ease, opacity 0.2s ease;
+    }
+
+    .finish-line-bottom {
+      font-size: 11px;
+      font-weight: 500;
+      opacity: 0.78;
+      transition: font-size 0.2s ease, opacity 0.2s ease;
+    }
+
+    .finish-btn.all-done {
+      background: linear-gradient(135deg, #238636, #2ea043);
+      color: #fff;
+      border-color: var(--accent-green-bright);
+      box-shadow: 0 6px 20px rgba(46, 160, 67, 0.4);
+    }
+
+    .finish-btn.all-done .finish-progress-fill {
+      background: transparent;
+    }
+
+    .finish-btn.all-done .finish-line-top {
+      font-size: 12px;
+      font-weight: 600;
+      opacity: 0.92;
+    }
+
+    .finish-btn.all-done .finish-line-bottom {
+      font-size: 16px;
+      font-weight: 800;
+      opacity: 1;
+    }
+
+    .finish-btn:active {
+      transform: scale(0.98);
+      filter: brightness(1.1);
+    }
+
+    .finish-btn:disabled {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      box-shadow: none;
+      cursor: not-allowed;
+    }
+
+    /* Модальные окна */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(0, 0, 0, 0.75);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+
+    .modal-overlay.active {
+      display: flex;
+      animation: modalFadeIn 0.2s ease-out;
+    }
+
+    @keyframes modalFadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .modal-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      width: 100%;
+      max-width: 440px;
+      padding: 24px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .modal-title {
+      font-size: 20px;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+
+    .modal-desc {
+      font-size: 14px;
+      color: var(--text-secondary);
+      line-height: 1.45;
+      margin-bottom: 20px;
+    }
+
+    .modal-input-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+      display: block;
+    }
+
+    .modal-input {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      font-size: 14px;
+      color: #fff;
+      margin-bottom: 18px;
+    }
+
+    .modal-input:focus {
+      outline: none;
+      border-color: #58a6ff;
+    }
+
+    .modal-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .btn-secondary {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      color: var(--text-primary);
+      padding: 12px;
+      border-radius: var(--radius-sm);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      background: #1f6feb;
+      border: none;
+      color: #fff;
+      padding: 12px;
+      border-radius: var(--radius-sm);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Индикатор загрузки */
+    .loading-spinner {
+      display: inline-block;
+      width: 18px;
+      height: 18px;
+      border: 2px solid rgba(255, 255, 255, 0.3);
+      border-radius: 50%;
+      border-top-color: #fff;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Уведомление Toast */
+    .toast {
+      position: fixed;
+      top: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-100px);
+      background: #238636;
+      color: #fff;
+      padding: 12px 20px;
+      border-radius: 30px;
+      font-size: 14px;
+      font-weight: 700;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+      z-index: 200;
+      transition: transform 0.3s cubic-bezier(0.18, 0.89, 0.32, 1.28);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Toast -->
+  <div id="toast" class="toast">
+    <span>✔</span> <span id="toast-text">Сохранено</span>
+  </div>
+
+  <!-- Header (закреплён сверху: блоки, прогресс, таймер) -->
+  <header class="header">
+    <div class="top-bar">
+      <div class="logo-box">
+        <div>
+          <div class="logo-title">Gym E-Coach by litt1e_roo</div>
+          <div class="logo-subtitle">Персональный план: Руслан</div>
+        </div>
+      </div>
+      <button class="settings-btn" id="open-settings-btn" title="Настройки подключения">⚙️</button>
+    </div>
+
+    <!-- Переключатель Блока 1 и Блока 2 -->
+    <div class="block-selector">
+      <button class="block-btn active" id="tab-block-1" onclick="switchBlock(1)">
+        <span>🔥</span> Блок 1
+      </button>
+      <button class="block-btn" id="tab-block-2" onclick="switchBlock(2)">
+        <span>⚡</span> Блок 2
+      </button>
+    </div>
+
+    <!-- Таймер отдыха между подходами -->
+    <div class="rest-timer-bar" id="rest-timer-bar">
+      <div class="timer-display">
+        <div class="timer-icon">⏱️</div>
+        <div class="timer-text-group">
+          <div class="timer-status-label" id="timer-status-label">Время отдыха</div>
+          <div class="timer-value" id="timer-display">01:30</div>
+        </div>
+      </div>
+      <div class="timer-buttons">
+        <div class="timer-segment" id="timer-segment">
+          <div class="timer-segment-slider" id="timer-segment-slider"></div>
+          <button type="button" class="timer-seg-btn active" onclick="setTimer(90, 0, this)">90с</button>
+          <button type="button" class="timer-seg-btn" onclick="setTimer(120, 1, this)">120с</button>
+          <button type="button" class="timer-seg-btn" onclick="setTimer(180, 2, this)">180с</button>
+        </div>
+        <button class="timer-btn" id="timer-toggle-btn" onclick="toggleTimer()">▶</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Инфо-панель: Прошлая тренировка (слева) и Сегодня (справа) -->
+  <div class="info-bar">
+    <div class="date-text prev-date-text" id="prev-date-badge" title="Дата прошлой тренировки">
+      <span class="badge-lbl">Прошлая тренировка:</span> <span id="prev-date-val">...</span>
+    </div>
+    <div class="date-text today-date-text" id="today-date-badge" title="Дата сегодняшней тренировки">
+      <span class="badge-lbl">Сегодня:</span> <span id="today-date-val">...</span>
+    </div>
+  </div>
+
+  <!-- Список упражнений (Аккордеоны) -->
+  <main class="exercise-list" id="exercise-list">
+    <!-- Упражнения будут динамически сгенерированы скриптом -->
+  </main>
+
+  <!-- Нижняя панель с кнопкой-прогрессбаром завершения -->
+  <div class="bottom-bar">
+    <button class="finish-btn" id="finish-btn" onclick="openFinishModal()" disabled>
+      <span class="finish-progress-fill" id="finish-progress-fill"></span>
+      <span class="finish-btn-content">
+        <span class="finish-line-top" id="finish-line-top">0% — Отметьте первый подход</span>
+        <span class="finish-line-bottom" id="finish-line-bottom" style="display: none;"></span>
+      </span>
+    </button>
+  </div>
+
+  <!-- Модальное окно завершения тренировки -->
+  <div class="modal-overlay" id="finish-modal">
+    <div class="modal-card">
+      <div class="modal-title">Завершить тренировку? 🎉</div>
+      <div class="modal-desc" id="finish-modal-desc">
+        Вы выполнили 0 из 0 подходов. Все результаты будут занесены в Google Таблицу тренера.
+      </div>
+      <div class="modal-actions">
+        <button class="btn-secondary" onclick="closeFinishModal()">Продолжить</button>
+        <button class="btn-primary" id="confirm-save-btn" onclick="saveWorkout()">
+          Сохранить в таблицу
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Встроенный плавающий барабан повторений (6–18) прямо над ячейкой -->
+  <div class="inline-drum-backdrop" id="inline-drum-backdrop"></div>
+  <div class="inline-reps-drum" id="inline-reps-drum">
+    <div class="inline-drum-highlight"></div>
+    <div class="inline-drum-fade-top"></div>
+    <div class="inline-drum-fade-bottom"></div>
+    <div class="inline-drum-track" id="inline-drum-track"></div>
+  </div>
+
+  <!-- Модальное окно изменения веса (резервное) -->
+  <div class="modal-overlay" id="weight-edit-modal" onclick="if(event.target===this) closeWeightModal()">
+    <div class="modal-card wheel-modal-card">
+      <div class="modal-title" style="font-size: 18px;">Изменить вес</div>
+      <div class="wheel-subtitle" id="weight-modal-subtitle">Подход 1</div>
+      <label class="modal-input-label">Вес (кг):</label>
+      <input type="text" inputmode="decimal" class="modal-input" id="weight-modal-input" placeholder="Например: 25 или 2,5">
+      <div class="modal-actions">
+        <button class="btn-secondary" onclick="closeWeightModal()">Отмена</button>
+        <button class="btn-primary" onclick="confirmWeightModal()">Сохранить</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Модальное окно настроек Google Таблицы -->
+  <div class="modal-overlay" id="settings-modal">
+    <div class="modal-card">
+      <div class="modal-title">Настройки подключения ⚙️</div>
+      <div class="modal-desc">
+        Вставьте ссылку на ваш опубликованный <b>Google Apps Script</b> (Web App URL), чтобы данные синхронизировались с таблицей на Google Диске.
+      </div>
+      <label class="modal-input-label">URL веб-приложения Apps Script:</label>
+      <input type="url" class="modal-input" id="api-url-input" placeholder="https://script.google.com/macros/s/.../exec">
+      <div class="modal-actions">
+        <button class="btn-secondary" onclick="closeSettingsModal()">Закрыть</button>
+        <button class="btn-primary" onclick="saveSettings()">Сохранить</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Встроенные данные по умолчанию из таблицы New Gym (на случай отсутствия интернета или до подключения API) -->
+  <script>
+    const DEFAULT_DATA = {
+      "block1": [
+            {
+                  "name": "Подьемы на носки с гантелей",
+                  "sets": [
+                        {
+                              "row": 4,
+                              "prev": "15х12",
+                              "target": "15х12"
+                        },
+                        {
+                              "row": 5,
+                              "prev": "30х10",
+                              "target": "30х10"
+                        }
+                  ]
+            },
+            {
+                  "name": "Тяга верхнего блока:  широкий прямой",
+                  "sets": [
+                        {
+                              "row": 7,
+                              "prev": "25х14",
+                              "target": "25х14"
+                        },
+                        {
+                              "row": 8,
+                              "prev": "30х12",
+                              "target": "30х12"
+                        },
+                        {
+                              "row": 9,
+                              "prev": "40х10",
+                              "target": "40х10"
+                        },
+                        {
+                              "row": 10,
+                              "prev": "40х10",
+                              "target": "40х10"
+                        }
+                  ]
+            },
+            {
+                  "name": "Бабочка",
+                  "sets": [
+                        {
+                              "row": 11,
+                              "prev": "10х14",
+                              "target": "10х14"
+                        },
+                        {
+                              "row": 12,
+                              "prev": "15х12",
+                              "target": "15х12"
+                        },
+                        {
+                              "row": 13,
+                              "prev": "20х10",
+                              "target": "20х10"
+                        },
+                        {
+                              "row": 14,
+                              "prev": "30х10",
+                              "target": "30х10"
+                        }
+                  ]
+            },
+            {
+                  "name": "Ротация плеча 90 с гантелей",
+                  "sets": [
+                        {
+                              "row": 16,
+                              "prev": "2,5х10",
+                              "target": "2,5х10"
+                        },
+                        {
+                              "row": 17,
+                              "prev": "2,5х10",
+                              "target": "2,5х10"
+                        },
+                        {
+                              "row": 18,
+                              "prev": "2,5х10",
+                              "target": "2,5х10"
+                        }
+                  ]
+            },
+            {
+                  "name": "Лицевая тяга (Face Pull)",
+                  "sets": [
+                        {
+                              "row": 19,
+                              "prev": "7х14",
+                              "target": "7х14"
+                        },
+                        {
+                              "row": 20,
+                              "prev": "7х14",
+                              "target": "7х14"
+                        }
+                  ]
+            },
+            {
+                  "name": "Протяжка",
+                  "sets": [
+                        {
+                              "row": 22,
+                              "prev": "20х10",
+                              "target": "20х10"
+                        },
+                        {
+                              "row": 23,
+                              "prev": "20х10",
+                              "target": "20х10"
+                        }
+                  ]
+            },
+            {
+                  "name": "Ягодичный мост в тренажере",
+                  "sets": [
+                        {
+                              "row": 26,
+                              "prev": "30х12",
+                              "target": "30х12"
+                        },
+                        {
+                              "row": 27,
+                              "prev": "40х8",
+                              "target": "40х8"
+                        },
+                        {
+                              "row": 28,
+                              "prev": "60х12",
+                              "target": "60х12"
+                        },
+                        {
+                              "row": 29,
+                              "prev": "60х12",
+                              "target": "60х12"
+                        }
+                  ]
+            },
+            {
+                  "name": "Жим одной ногой",
+                  "sets": [
+                        {
+                              "row": 32,
+                              "prev": "39х10",
+                              "target": "39х10"
+                        },
+                        {
+                              "row": 33,
+                              "prev": "52х10",
+                              "target": "52х10"
+                        },
+                        {
+                              "row": 34,
+                              "prev": "66х8",
+                              "target": "66х8"
+                        }
+                  ]
+            }
+      ],
+      "block2": [
+            {
+                  "name": "Подьемы на носки с гантелей",
+                  "sets": [
+                        {
+                              "row": 46,
+                              "prev": "15х12",
+                              "target": "15х12"
+                        },
+                        {
+                              "row": 47,
+                              "prev": "30х10",
+                              "target": "30х10"
+                        }
+                  ]
+            },
+            {
+                  "name": "Тяга нижнего блока:   узкий",
+                  "sets": [
+                        {
+                              "row": 50,
+                              "prev": "32х12",
+                              "target": "32х12"
+                        },
+                        {
+                              "row": 51,
+                              "prev": "37х8",
+                              "target": "37х8"
+                        },
+                        {
+                              "row": 52,
+                              "prev": "37х12",
+                              "target": "37х12"
+                        },
+                        {
+                              "row": 53,
+                              "prev": "37х14",
+                              "target": "37х14"
+                        }
+                  ]
+            },
+            {
+                  "name": "Жим штагни лежа на наклонной скамье",
+                  "sets": [
+                        {
+                              "row": 54,
+                              "prev": "20x10",
+                              "target": "20x10"
+                        },
+                        {
+                              "row": 55,
+                              "prev": "25x8",
+                              "target": "25x8"
+                        },
+                        {
+                              "row": 56,
+                              "prev": "25x12",
+                              "target": "25x12"
+                        },
+                        {
+                              "row": 57,
+                              "prev": "25x12",
+                              "target": "25x12"
+                        }
+                  ]
+            },
+            {
+                  "name": "Ротация плеча на блоке",
+                  "sets": [
+                        {
+                              "row": 58,
+                              "prev": "5х12",
+                              "target": "5х12"
+                        },
+                        {
+                              "row": 59,
+                              "prev": "5х12",
+                              "target": "5х12"
+                        }
+                  ]
+            },
+            {
+                  "name": "У-Подъемы в кроссовере",
+                  "sets": [
+                        {
+                              "row": 60,
+                              "prev": "5х8",
+                              "target": "5х8"
+                        },
+                        {
+                              "row": 61,
+                              "prev": "5х10",
+                              "target": "5х10"
+                        },
+                        {
+                              "row": 62,
+                              "prev": "5х10",
+                              "target": "5х10"
+                        }
+                  ]
+            },
+            {
+                  "name": "Жим платформы ногами",
+                  "sets": [
+                        {
+                              "row": 64,
+                              "prev": "150х8",
+                              "target": "150х8"
+                        },
+                        {
+                              "row": 65,
+                              "prev": "170х8",
+                              "target": "170х8"
+                        },
+                        {
+                              "row": 66,
+                              "prev": "175х10",
+                              "target": "175х10"
+                        },
+                        {
+                              "row": 67,
+                              "prev": "175х10",
+                              "target": "175х10"
+                        }
+                  ]
+            },
+            {
+                  "name": "Гиперэкстензия",
+                  "sets": [
+                        {
+                              "row": 70,
+                              "prev": "25х10",
+                              "target": "25х10"
+                        },
+                        {
+                              "row": 71,
+                              "prev": "25х10",
+                              "target": "25х10"
+                        }
+                  ]
+            },
+            {
+                  "name": "Мертвая тяга",
+                  "sets": [
+                        {
+                              "row": 74,
+                              "prev": "30х12",
+                              "target": "30х12"
+                        },
+                        {
+                              "row": 75,
+                              "prev": "35х12",
+                              "target": "35х12"
+                        },
+                        {
+                              "row": 76,
+                              "prev": "40х10",
+                              "target": "40х10"
+                        },
+                        {
+                              "row": 77,
+                              "prev": "40х10",
+                              "target": "40х10"
+                        }
+                  ]
+            }
+      ],
+      "b1_date": "30.09.2026",
+      "b2_date": "28.09.2026"
+};
+  </script>
+
+  <!-- Логика приложения -->
+  <script>
+    let currentBlock = 1;
+    let workoutData = null;
+    let isAutoGenerated = true;
+    let userSetsState = {}; // { 'ex_0_set_1': { completed: true, val: '15x14' } }
+
+    // Настройки подключения к Google Таблице (вкладка New GYM2) — для Руслана
+    const DEFAULT_API_URL = '';
+    const API_URL_STORAGE_KEY = 'gym_api_url_ruslan';
+    let scriptApiUrl = localStorage.getItem(API_URL_STORAGE_KEY) || DEFAULT_API_URL;
+
+    // Таймер
+    let timerDuration = 90;
+    let timerRemaining = 90;
+    let timerInterval = null;
+    let timerRunning = false;
+
+    // Звуковой синтезатор для звуков успеха и таймера (работает без внешних файлов)
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    function playBeep(freq = 600, duration = 0.12, type = 'sine') {
+      try {
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (e) {}
+    }
+
+    function playSuccessSound() {
+      playBeep(523.25, 0.08); // C5
+      setTimeout(() => playBeep(659.25, 0.12), 90); // E5
+    }
+
+    function playTimerAlarm() {
+      playBeep(880, 0.15);
+      setTimeout(() => playBeep(880, 0.15), 200);
+      setTimeout(() => playBeep(880, 0.3), 400);
+      if (navigator.vibrate) navigator.vibrate([150, 100, 150, 100, 300]);
+    }
+
+    // Состояние сессии и синхронизация
+    let activeSyncRequests = 0;
+
+    function updateSyncStatus(status) {
+      const badge = document.getElementById('sync-status-badge');
+      const icon = document.getElementById('sync-icon');
+      const text = document.getElementById('sync-text');
+      if (!badge || !icon || !text) return;
+
+      badge.className = 'sync-status-badge ' + status;
+      if (status === 'saving') {
+        icon.textContent = '🔄';
+        text.textContent = 'Сохранение...';
+      } else if (status === 'synced') {
+        icon.textContent = '☁️';
+        text.textContent = 'Сохранено';
+      } else if (status === 'error') {
+        icon.textContent = '⚠️';
+        text.textContent = 'Оффлайн';
+      }
+    }
+
+    function getStorageKey(blockNum) {
+      const targetDate = workoutData?.targetDate || new Date().toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit', year: 'numeric' });
+      return `gym_state_ruslan_b${blockNum}_${targetDate}`;
+    }
+
+    function saveLocalSessionState() {
+      try {
+        const key = getStorageKey(currentBlock);
+        localStorage.setItem(key, JSON.stringify(userSetsState));
+      } catch (e) {}
+    }
+
+    function restoreLocalSessionState() {
+      try {
+        const key = getStorageKey(currentBlock);
+        const data = localStorage.getItem(key);
+        if (data) {
+          const parsed = JSON.parse(data);
+          userSetsState = Object.assign({}, userSetsState, parsed);
+        }
+      } catch (e) {}
+    }
+
+    // Инициализация
+    window.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('api-url-input').value = scriptApiUrl;
+      loadWorkoutForBlock(1);
+    });
+
+    function formatShortRuDate(dateStr) {
+      if (!dateStr) return "—";
+      const s = String(dateStr).trim();
+      const parts = s.split(".");
+      if (parts.length >= 2) {
+        const dayNum = parseInt(parts[0], 10);
+        const monthIdx = parseInt(parts[1], 10) - 1;
+        const months = ['янв', 'фев', 'мар', 'апр', 'мая', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'];
+        if (!isNaN(dayNum) && monthIdx >= 0 && monthIdx < 12) {
+          return `${String(dayNum).padStart(2, '0')} ${months[monthIdx]}`;
+        }
+      }
+      return s;
+    }
+
+    function updateDateLabels(prevDate, todayDate) {
+      if (document.getElementById('prev-date-val')) {
+        document.getElementById('prev-date-val').textContent = formatShortRuDate(prevDate);
+      }
+      if (document.getElementById('today-date-val')) {
+        const rawToday = todayDate || new Date().toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit', year: 'numeric' });
+        document.getElementById('today-date-val').textContent = formatShortRuDate(rawToday);
+      }
+    }
+
+    // Переключение блока
+    function switchBlock(blockNum) {
+      if (currentBlock === blockNum) return;
+      saveLocalSessionState();
+      currentBlock = blockNum;
+
+      document.getElementById('tab-block-1').classList.toggle('active', blockNum === 1);
+      document.getElementById('tab-block-2').classList.toggle('active', blockNum === 2);
+
+      userSetsState = {};
+      loadWorkoutForBlock(blockNum);
+    }
+
+    // Загрузка данных тренировки (через API или из локальных дефолтов)
+    async function loadWorkoutForBlock(blockNum) {
+      const listEl = document.getElementById('exercise-list');
+      listEl.innerHTML = `
+        <div style="text-align: center; padding: 40px; color: var(--text-secondary);">
+          <div class="loading-spinner" style="width: 28px; height: 28px; border-width: 3px; margin-bottom: 12px;"></div>
+          <div>Загрузка плана тренировки (вкладка New GYM2)...</div>
+        </div>
+      `;
+
+      if (scriptApiUrl) {
+        try {
+          const res = await fetch(`${scriptApiUrl}?block=${blockNum}`);
+          const json = await res.json();
+          if (json.success && json.data) {
+            workoutData = json.data;
+            updateDateLabels(workoutData.prevDate, workoutData.targetDate);
+
+            // Восстанавливаем выполненные подходы:
+            // 1. Из ответа Google Apps Script (если в таблице уже зафиксированы данные)
+            userSetsState = {};
+            if (workoutData.exercises) {
+              workoutData.exercises.forEach((ex, exIdx) => {
+                ex.sets.forEach((set, sIdx) => {
+                  if (set.done) {
+                    userSetsState[`ex_${exIdx}_set_${sIdx}`] = {
+                      completed: true,
+                      val: set.target || set.prev
+                    };
+                  }
+                });
+              });
+            }
+
+            // 2. Накладываем сохраненные в localStorage браузера (мгновенная надежность)
+            restoreLocalSessionState();
+
+            renderExercises(workoutData.exercises);
+            updateSyncStatus('synced');
+            return;
+          }
+        } catch (err) {
+          console.warn("Не удалось получить данные с сервера Apps Script, используем встроенные:", err);
+          showToast("Оффлайн-режим: используются локальные данные");
+        }
+      }
+
+      // Используем точные данные двух последних столбцов таблицы New GYM2
+      const rawBlock = blockNum === 1 ? DEFAULT_DATA.block1 : DEFAULT_DATA.block2;
+      const prevDate = (blockNum === 1 ? DEFAULT_DATA.b1_date : DEFAULT_DATA.b2_date) || "30.09.2026";
+      const targetDate = new Date().toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit', year: 'numeric' });
+
+      workoutData = {
+        block: blockNum,
+        dateRow: (blockNum === 1 ? 2 : 44),
+        prevCol: 2,
+        targetCol: 3,
+        prevDate: prevDate,
+        targetDate: targetDate,
+        exercises: JSON.parse(JSON.stringify(rawBlock))
+      };
+
+      updateDateLabels(prevDate, targetDate);
+      restoreLocalSessionState();
+      renderExercises(workoutData.exercises);
+      updateSyncStatus('synced');
+    }
+
+    // Парсинг строки вида "25х14" или "2,5x10" в вес + разделитель + повторения
+    function parseSetValue(raw) {
+      const str = String(raw || '').trim();
+      const m = str.match(/^(.*?)([xхXХ])\s*(\d+|МАХ|MAX)(.*)$/i);
+      if (m) {
+        return {
+          structured: true,
+          weight: m[1].trim(),
+          sep: 'х',
+          reps: m[3].trim(),
+          suffix: m[4] || ''
+        };
+      }
+      return { structured: false, raw: str };
+    }
+
+    function getSetCurrentValue(setKey, exIdx, sIdx) {
+      if (userSetsState[setKey]?.val !== undefined) {
+        return userSetsState[setKey].val;
+      }
+      const set = workoutData?.exercises?.[exIdx]?.sets?.[sIdx];
+      return set ? (set.target || set.prev || '') : '';
+    }
+
+    // Отрисовка упражнений в виде аккордеонов (изначально свернуты)
+    function renderExercises(exercises) {
+      const container = document.getElementById('exercise-list');
+      container.innerHTML = '';
+
+      if (!exercises || exercises.length === 0) {
+        container.innerHTML = `<div style="text-align: center; color: var(--text-secondary); padding: 40px;">Нет упражнений в этом блоке</div>`;
+        return;
+      }
+
+      exercises.forEach((ex, exIdx) => {
+        const card = document.createElement('div');
+        card.className = 'exercise-card'; // Изначально свёрнуты!
+        card.id = `card-ex-${exIdx}`;
+
+        // Считаем выполненные подходы для этого упражнения
+        const totalSets = ex.sets.length;
+
+        let setsRowsHtml = '';
+        ex.sets.forEach((set, sIdx) => {
+          const setKey = `ex_${exIdx}_set_${sIdx}`;
+          if (userSetsState[setKey] === undefined && set.done) {
+            userSetsState[setKey] = { completed: true, val: set.target || set.prev };
+          }
+          const currentVal = userSetsState[setKey]?.val !== undefined ? userSetsState[setKey].val : (set.target || set.prev);
+          const isDone = !!userSetsState[setKey]?.completed;
+          const parsed = parseSetValue(currentVal);
+
+          let todayControlHtml = '';
+          if (parsed.structured) {
+            todayControlHtml = `
+              <div class="set-today-split">
+                <span class="set-weight-text" id="weight-${setKey}" onclick="openWeightModal('${setKey}', ${exIdx}, ${sIdx})" title="Нажмите, если нужно поменять вес">${parsed.weight}</span>
+                <span class="set-sep">×</span>
+                <button type="button" class="set-reps-chip" id="reps-${setKey}" onclick="openRepsDrum(this, '${setKey}', ${exIdx}, ${sIdx})">${parsed.reps}</button>
+              </div>
+            `;
+          } else {
+            todayControlHtml = `
+              <div class="set-input-box">
+                <input type="text" class="set-input" id="input-${setKey}" 
+                       value="${currentVal}" 
+                       oninput="onSetInputChange('${setKey}', this.value, ${exIdx}, ${sIdx})"
+                       onfocus="this.select()">
+              </div>
+            `;
+          }
+
+          setsRowsHtml += `
+            <div class="set-row ${isDone ? 'completed' : ''}" id="row-${setKey}">
+              <div class="set-number">${sIdx + 1}</div>
+              <div class="set-prev-text">${set.plan || set.target || set.prev || '—'}</div>
+              ${todayControlHtml}
+              <button class="set-check-btn" id="btn-${setKey}" onclick="toggleSet('${setKey}', ${exIdx}, ${sIdx})">
+                ✔
+              </button>
+            </div>
+          `;
+        });
+
+        card.innerHTML = `
+          <div class="exercise-header" onclick="toggleAccordion(${exIdx})">
+            <div class="exercise-title-group">
+              <div class="exercise-num">${exIdx + 1}</div>
+              <div class="exercise-name">${ex.name}</div>
+            </div>
+            <div class="exercise-meta">
+              <div class="exercise-badge" id="badge-ex-${exIdx}">0/${totalSets}</div>
+              <div class="accordion-arrow">▼</div>
+            </div>
+          </div>
+          <div class="exercise-content">
+            <div class="sets-header">
+              <div>Сет</div>
+              <div>План</div>
+              <div>Факт</div>
+              <div></div>
+            </div>
+            ${setsRowsHtml}
+          </div>
+        `;
+
+        container.appendChild(card);
+        updateExerciseBadge(exIdx);
+      });
+
+      updateOverallProgress();
+    }
+
+    // --- Плавающий барабан повторений прямо над ячейкой (зажал → прокрутил → отпустил) ---
+    const DRUM_ITEM_H = 36;
+    const DRUM_CENTER_Y = 60; // (156 - 36) / 2
+    const DRUM_STEP_PX = 26;
+    let drumState = null; // { setKey, exIdx, sIdx, parsed, options, selectedIdx, startY, startIdx, dragging, moved, chipEl }
+
+    function buildRepsOptions(currentReps) {
+      const options = [];
+      for (let n = 6; n <= 18; n++) options.push(String(n));
+      const curStr = String(currentReps || '').trim();
+      if (curStr && !options.includes(curStr)) {
+        const asNum = parseInt(curStr, 10);
+        if (!isNaN(asNum) && asNum < 6) {
+          options.unshift(curStr);
+        } else {
+          options.push(curStr);
+        }
+      }
+      return options;
+    }
+
+    function positionDrumTrack(posFloat, smooth = false) {
+      const trackEl = document.getElementById('inline-drum-track');
+      if (!trackEl) return;
+      trackEl.style.transition = smooth ? 'transform 0.14s ease-out' : 'none';
+      const y = DRUM_CENTER_Y - posFloat * DRUM_ITEM_H;
+      trackEl.style.transform = `translate3d(0, ${y}px, 0)`;
+    }
+
+    function updateDrumHighlight(idx) {
+      if (!drumState) return;
+      const clamped = Math.max(0, Math.min(drumState.options.length - 1, idx));
+      if (clamped !== drumState.selectedIdx) {
+        drumState.selectedIdx = clamped;
+        if (navigator.vibrate) navigator.vibrate(8);
+      }
+      const trackEl = document.getElementById('inline-drum-track');
+      trackEl.querySelectorAll('.inline-drum-item').forEach((el, i) => {
+        el.classList.toggle('active', i === clamped);
+      });
+      if (drumState.chipEl) {
+        drumState.chipEl.textContent = drumState.options[clamped];
+      }
+    }
+
+    function openRepsDrum(chipEl, setKey, exIdx, sIdx) {
+      const currentVal = getSetCurrentValue(setKey, exIdx, sIdx);
+      const parsed = parseSetValue(currentVal);
+      if (!parsed.structured) return;
+
+      const options = buildRepsOptions(parsed.reps);
+      const initialIdx = Math.max(0, options.indexOf(parsed.reps));
+
+      drumState = {
+        setKey, exIdx, sIdx, parsed, options,
+        selectedIdx: initialIdx,
+        startY: 0,
+        startIdx: initialIdx,
+        dragging: false,
+        moved: false,
+        chipEl
+      };
+
+      chipEl.classList.add('scrubbing');
+
+      const drumEl = document.getElementById('inline-reps-drum');
+      const trackEl = document.getElementById('inline-drum-track');
+      const backdropEl = document.getElementById('inline-drum-backdrop');
+
+      trackEl.innerHTML = options.map((opt, idx) =>
+        `<div class="inline-drum-item ${idx === initialIdx ? 'active' : ''}" data-idx="${idx}">${opt}</div>`
+      ).join('');
+
+      // Позиционируем компактный барабан ровно поверх кнопки повторений
+      const rect = chipEl.getBoundingClientRect();
+      const drumW = 66;
+      const drumH = 156;
+      let left = rect.left + rect.width / 2 - drumW / 2;
+      let top = rect.top + rect.height / 2 - drumH / 2;
+      left = Math.max(8, Math.min(window.innerWidth - drumW - 8, left));
+      top = Math.max(8, Math.min(window.innerHeight - drumH - 8, top));
+
+      drumEl.style.left = `${left}px`;
+      drumEl.style.top = `${top}px`;
+
+      positionDrumTrack(initialIdx, false);
+      backdropEl.classList.add('active');
+      drumEl.classList.add('active');
+    }
+
+    function commitAndCloseDrum() {
+      if (!drumState) return;
+      const { setKey, exIdx, sIdx, parsed, options, selectedIdx, chipEl } = drumState;
+      const chosenReps = options[selectedIdx] || parsed.reps;
+      const newVal = `${parsed.weight}${parsed.sep}${chosenReps}${parsed.suffix}`;
+
+      if (chipEl) {
+        chipEl.textContent = chosenReps;
+        chipEl.classList.remove('scrubbing');
+      }
+
+      document.getElementById('inline-reps-drum').classList.remove('active');
+      document.getElementById('inline-drum-backdrop').classList.remove('active');
+      drumState = null;
+
+      onSetInputChange(setKey, newVal, exIdx, sIdx);
+    }
+
+    // Глобальные обработчики перетаскивания для плавной прокрутки пальцем/мышью
+    window.addEventListener('pointermove', (e) => {
+      if (!drumState || !drumState.dragging) return;
+      e.preventDefault();
+      const dy = drumState.startY - e.clientY;
+      if (Math.abs(dy) >= 8) drumState.moved = true;
+      const rawPos = drumState.startIdx + dy / DRUM_STEP_PX;
+      const clampedPos = Math.max(0, Math.min(drumState.options.length - 1, rawPos));
+      positionDrumTrack(clampedPos, false);
+      updateDrumHighlight(Math.round(clampedPos));
+    }, { passive: false });
+
+    function finishDrumPointer() {
+      if (!drumState || !drumState.dragging) return;
+      drumState.dragging = false;
+      if (drumState.moved) {
+        // Пользователь зажал, прокрутил и отпустил — сразу применяем и закрываем!
+        commitAndCloseDrum();
+      } else {
+        // Если это был короткий тап — оставляем барабан открытым, чтобы можно было крутить или ткнуть цифру
+        positionDrumTrack(drumState.selectedIdx, true);
+      }
+    }
+
+    window.addEventListener('pointerup', finishDrumPointer);
+    window.addEventListener('pointercancel', finishDrumPointer);
+
+    // Если барабан оставлен открытым после короткого тапа: можно крутить по нему, тапать цифру или колесом мыши
+    document.getElementById('inline-reps-drum').addEventListener('pointerdown', (e) => {
+      if (!drumState) return;
+      e.preventDefault();
+      drumState.dragging = true;
+      drumState.moved = false;
+      drumState.startY = e.clientY;
+      drumState.startIdx = drumState.selectedIdx;
+    });
+
+    document.getElementById('inline-reps-drum').addEventListener('click', (e) => {
+      if (!drumState || drumState.moved) return;
+      const item = e.target.closest('.inline-drum-item');
+      if (item) {
+        const idx = parseInt(item.dataset.idx, 10);
+        if (!isNaN(idx)) {
+          updateDrumHighlight(idx);
+          commitAndCloseDrum();
+        }
+      }
+    });
+
+    document.getElementById('inline-reps-drum').addEventListener('wheel', (e) => {
+      if (!drumState) return;
+      e.preventDefault();
+      const step = e.deltaY > 0 ? 1 : -1;
+      const next = Math.max(0, Math.min(drumState.options.length - 1, drumState.selectedIdx + step));
+      updateDrumHighlight(next);
+      positionDrumTrack(next, true);
+    }, { passive: false });
+
+    document.getElementById('inline-drum-backdrop').addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      commitAndCloseDrum();
+    });
+
+    // --- Резервное изменение веса ---
+    let weightContext = null;
+
+    function openWeightModal(setKey, exIdx, sIdx) {
+      const currentVal = getSetCurrentValue(setKey, exIdx, sIdx);
+      const parsed = parseSetValue(currentVal);
+      if (!parsed.structured) return;
+
+      weightContext = { setKey, exIdx, sIdx, parsed };
+      const exName = workoutData?.exercises?.[exIdx]?.name || '';
+      document.getElementById('weight-modal-subtitle').textContent = `${exName} · Подход ${sIdx + 1}`;
+      const inputEl = document.getElementById('weight-modal-input');
+      inputEl.value = parsed.weight;
+
+      document.getElementById('weight-edit-modal').classList.add('active');
+      setTimeout(() => {
+        inputEl.focus();
+        inputEl.select();
+      }, 60);
+    }
+
+    function closeWeightModal() {
+      document.getElementById('weight-edit-modal').classList.remove('active');
+      weightContext = null;
+    }
+
+    function confirmWeightModal() {
+      if (!weightContext) return;
+      const { setKey, exIdx, sIdx, parsed } = weightContext;
+      const rawWeight = document.getElementById('weight-modal-input').value.trim();
+      if (!rawWeight) {
+        closeWeightModal();
+        return;
+      }
+      const newVal = `${rawWeight}${parsed.sep}${parsed.reps}${parsed.suffix}`;
+      const weightEl = document.getElementById(`weight-${setKey}`);
+      if (weightEl) weightEl.textContent = rawWeight;
+
+      onSetInputChange(setKey, newVal, exIdx, sIdx);
+      closeWeightModal();
+    }
+
+    document.getElementById('weight-modal-input').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') confirmWeightModal();
+    });
+
+    // Раскрытие/сворачивание аккордеона
+    function toggleAccordion(exIdx) {
+      const card = document.getElementById(`card-ex-${exIdx}`);
+      if (card) {
+        card.classList.toggle('open');
+      }
+    }
+
+    // Изменение значения в инпуте / барабане / весе
+    function onSetInputChange(setKey, val, exIdx, sIdx) {
+      if (!userSetsState[setKey]) {
+        userSetsState[setKey] = { completed: false, val: val };
+      } else {
+        userSetsState[setKey].val = val;
+      }
+      saveLocalSessionState();
+
+      // Если подход уже был отмечен как выполненный, синхронизируем новое значение в таблицу на лету
+      if (userSetsState[setKey].completed && exIdx !== undefined && sIdx !== undefined) {
+        syncSingleSetToSheet(exIdx, sIdx, true, val);
+      }
+    }
+
+    // Клик по галочке выполнения подхода
+    function toggleSet(setKey, exIdx, sIdx) {
+      const inputEl = document.getElementById(`input-${setKey}`);
+      const rowEl = document.getElementById(`row-${setKey}`);
+      const currentVal = inputEl ? inputEl.value : getSetCurrentValue(setKey, exIdx, sIdx);
+
+      if (!userSetsState[setKey]) {
+        userSetsState[setKey] = { completed: true, val: currentVal };
+      } else {
+        userSetsState[setKey].completed = !userSetsState[setKey].completed;
+        userSetsState[setKey].val = currentVal;
+      }
+
+      const isCompleted = userSetsState[setKey].completed;
+      rowEl.classList.toggle('completed', isCompleted);
+
+      if (isCompleted) {
+        playSuccessSound();
+        if (navigator.vibrate) navigator.vibrate(35);
+        // Автовыбор времени отдыха по номеру подхода: 1-й -> 90с, 2-й -> 120с, 3+ -> 180с
+        const autoSec = sIdx === 0 ? 90 : (sIdx === 1 ? 120 : 180);
+        const autoSegIdx = sIdx === 0 ? 0 : (sIdx === 1 ? 1 : 2);
+        selectTimerPreset(autoSec, autoSegIdx);
+        startRestTimer();
+      }
+
+      // 1. Сохраняем состояние сессии локально мгновенно
+      saveLocalSessionState();
+
+      // 2. Отправляем в Google Таблицу на лету
+      syncSingleSetToSheet(exIdx, sIdx, isCompleted, currentVal);
+
+      updateExerciseBadge(exIdx);
+      updateOverallProgress();
+    }
+
+    // Фоновая отправка одного подхода в Google Таблицу (Auto-Save on Check)
+    async function syncSingleSetToSheet(exIdx, sIdx, completed, val) {
+      if (!scriptApiUrl || !workoutData) return;
+
+      const ex = workoutData.exercises[exIdx];
+      if (!ex || !ex.sets[sIdx]) return;
+      const set = ex.sets[sIdx];
+
+      const todayStr = workoutData.targetDate || new Date().toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit', year: 'numeric' });
+      const payload = {
+        action: "save_set",
+        block: currentBlock,
+        targetCol: workoutData.targetCol || (currentBlock === 1 ? 3 : 7),
+        dateRow: workoutData.dateRow || (currentBlock === 1 ? 2 : 44),
+        row: set.row,
+        value: val || set.target || set.prev,
+        completed: completed,
+        date: todayStr
+      };
+
+      activeSyncRequests++;
+      updateSyncStatus('saving');
+
+      try {
+        await fetch(scriptApiUrl, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        activeSyncRequests = Math.max(0, activeSyncRequests - 1);
+        if (activeSyncRequests === 0) {
+          updateSyncStatus('synced');
+        }
+      } catch (err) {
+        console.warn("Ошибка автосохранения подхода:", err);
+        activeSyncRequests = Math.max(0, activeSyncRequests - 1);
+        if (activeSyncRequests === 0) {
+          updateSyncStatus('error');
+        }
+      }
+    }
+
+    // Обновление счетчика одного упражнения
+    function updateExerciseBadge(exIdx) {
+      const ex = workoutData.exercises[exIdx];
+      let completedCount = 0;
+      ex.sets.forEach((_, sIdx) => {
+        if (userSetsState[`ex_${exIdx}_set_${sIdx}`]?.completed) {
+          completedCount++;
+        }
+      });
+
+      const badge = document.getElementById(`badge-ex-${exIdx}`);
+      const card = document.getElementById(`card-ex-${exIdx}`);
+      badge.textContent = `${completedCount}/${ex.sets.length}`;
+
+      if (completedCount === ex.sets.length) {
+        card.classList.add('completed');
+      } else {
+        card.classList.remove('completed');
+      }
+    }
+
+    // 8 статусов прогресса (каждые ~12%) + 13 финальных поздравлений по кругу от тренировки к тренировке
+    const PROGRESS_STATUSES = [
+      'Процесс пошёл',
+      'Уже не зря пришёл',
+      'Отлично держишься',
+      'Гантели начинают нервничать',
+      'Ого, машина!',
+      'Тренажёры в шоке',
+      'Режим зверя активирован',
+      'Финиш близко...'
+    ];
+
+    const FINALE_STATUSES = [
+      'Босс пройден, можно на диван! 🛋️',
+      'Официально машина! 🤖',
+      'Абсолютная мощь! ⚡',
+      'Гравитация сегодня проиграла! 🪐',
+      'Тренер в шоке! 🤯',
+      'Збс! Снимаю шляпу 🎩',
+      'Квест закрыт, лут — эндорфины 💎',
+      'Конец смены, господа 🫡',
+      'Железо подписало капитуляцию 🏳️',
+      'Пора выпить холодной колы 🥤',
+      'Рокки бы одобрил 🥊',
+      'Финиш, выдыхаем 😮‍💨',
+      'Ньютон сегодня нервно курит 🍎'
+    ];
+
+    function getProgressStatusText(percent) {
+      if (percent <= 0) return 'Погнали!';
+      const idx = Math.min(PROGRESS_STATUSES.length - 1, Math.floor((percent - 1) / 12));
+      return PROGRESS_STATUSES[idx];
+    }
+
+    function getWorkoutFinaleStatus() {
+      const todayKey = workoutData?.targetDate || new Date().toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit', year: 'numeric' });
+      try {
+        const savedDate = localStorage.getItem('gym_finale_date_ruslan');
+        let idx = parseInt(localStorage.getItem('gym_finale_idx_ruslan') || '-1', 10);
+        if (savedDate !== todayKey || isNaN(idx) || idx < 0) {
+          idx = (isNaN(idx) ? 0 : idx + 1) % FINALE_STATUSES.length;
+          localStorage.setItem('gym_finale_idx_ruslan', String(idx));
+          localStorage.setItem('gym_finale_date_ruslan', todayKey);
+        }
+        return FINALE_STATUSES[idx % FINALE_STATUSES.length];
+      } catch (e) {
+        return FINALE_STATUSES[0];
+      }
+    }
+
+    // Общий прогресс тренировки
+    function updateOverallProgress() {
+      if (!workoutData || !workoutData.exercises) return;
+
+      let totalSets = 0;
+      let completedSets = 0;
+
+      workoutData.exercises.forEach((ex, exIdx) => {
+        totalSets += ex.sets.length;
+        ex.sets.forEach((_, sIdx) => {
+          if (userSetsState[`ex_${exIdx}_set_${sIdx}`]?.completed) {
+            completedSets++;
+          }
+        });
+      });
+
+      const percent = totalSets > 0 ? Math.round((completedSets / totalSets) * 100) : 0;
+      const isAllDone = (totalSets > 0 && completedSets === totalSets);
+
+      const fillEl = document.getElementById('finish-progress-fill');
+      if (fillEl) fillEl.style.width = `${percent}%`;
+
+      const topEl = document.getElementById('finish-line-top');
+      const bottomEl = document.getElementById('finish-line-bottom');
+
+      if (isAllDone) {
+        if (topEl) topEl.textContent = `100% — ${getWorkoutFinaleStatus()}`;
+        if (bottomEl) {
+          bottomEl.style.display = '';
+          bottomEl.textContent = '✔ Завершить тренировку';
+        }
+      } else if (completedSets === 0) {
+        if (topEl) topEl.textContent = '0% — Отметьте первый подход';
+        if (bottomEl) {
+          bottomEl.style.display = 'none';
+          bottomEl.textContent = '';
+        }
+      } else {
+        if (topEl) topEl.textContent = `${percent}% — ${getProgressStatusText(percent)}`;
+        if (bottomEl) {
+          bottomEl.style.display = '';
+          bottomEl.textContent = 'Нажмите, если хотите закончить';
+        }
+      }
+
+      const finishBtn = document.getElementById('finish-btn');
+      finishBtn.disabled = (completedSets === 0);
+      finishBtn.classList.toggle('all-done', isAllDone);
+    }
+
+    // Таймер отдыха
+    function setTimerVisualState(isRunning) {
+      const bar = document.getElementById('rest-timer-bar');
+      const label = document.getElementById('timer-status-label');
+      const btn = document.getElementById('timer-toggle-btn');
+      if (bar) bar.classList.toggle('timer-active', isRunning);
+      if (label) label.textContent = isRunning ? 'Отдохните' : 'Время отдыха';
+      if (btn) {
+        btn.classList.toggle('running', isRunning);
+        btn.textContent = isRunning ? '⏸' : '▶';
+      }
+    }
+
+    function selectTimerPreset(seconds, segIdx, btnEl) {
+      const segBtns = document.querySelectorAll('.timer-seg-btn');
+      segBtns.forEach((b, i) => b.classList.toggle('active', btnEl ? (b === btnEl) : (i === segIdx)));
+      const slider = document.getElementById('timer-segment-slider');
+      if (slider) slider.style.transform = `translateX(${segIdx * 100}%)`;
+      timerDuration = seconds;
+      timerRemaining = seconds;
+      updateTimerDisplay();
+    }
+
+    function setTimer(seconds, segIdx, btnEl) {
+      selectTimerPreset(seconds, segIdx, btnEl);
+      if (timerRunning) {
+        clearInterval(timerInterval);
+        timerRunning = false;
+        setTimerVisualState(false);
+      }
+    }
+
+    function toggleTimer() {
+      if (timerRunning) {
+        clearInterval(timerInterval);
+        timerRunning = false;
+        setTimerVisualState(false);
+      } else {
+        startRestTimer();
+      }
+    }
+
+    function startRestTimer() {
+      clearInterval(timerInterval);
+      timerRemaining = timerDuration;
+      timerRunning = true;
+      setTimerVisualState(true);
+      updateTimerDisplay();
+
+      timerInterval = setInterval(() => {
+        timerRemaining--;
+        updateTimerDisplay();
+        if (timerRemaining <= 0) {
+          clearInterval(timerInterval);
+          timerRunning = false;
+          setTimerVisualState(false);
+          playTimerAlarm();
+          showToast("Время отдыха вышло! Пора жать 💪");
+        }
+      }, 1000);
+    }
+
+    function updateTimerDisplay() {
+      const mins = Math.floor(timerRemaining / 60);
+      const secs = timerRemaining % 60;
+      document.getElementById('timer-display').textContent = 
+        `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+    }
+
+    // Завершение тренировки (Модалка)
+    function openFinishModal() {
+      let totalSets = 0;
+      let completedSets = 0;
+
+      workoutData.exercises.forEach((ex, exIdx) => {
+        totalSets += ex.sets.length;
+        ex.sets.forEach((_, sIdx) => {
+          if (userSetsState[`ex_${exIdx}_set_${sIdx}`]?.completed) completedSets++;
+        });
+      });
+
+      document.getElementById('finish-modal-desc').innerHTML = `
+        Вы выполнили <b>${completedSets} из ${totalSets}</b> подходов.<br>
+        Данные будут аккуратно сохранены в вашу Google Таблицу в новый столбец с текущей датой.
+      `;
+      document.getElementById('finish-modal').classList.add('active');
+    }
+
+    function closeFinishModal() {
+      document.getElementById('finish-modal').classList.remove('active');
+    }
+
+    // Отправка в Google Таблицу
+    async function saveWorkout() {
+      const confirmBtn = document.getElementById('confirm-save-btn');
+      confirmBtn.disabled = true;
+      confirmBtn.innerHTML = `<span class="loading-spinner"></span> Сохранение...`;
+
+      // Формируем массив результатов
+      const results = [];
+      workoutData.exercises.forEach((ex, exIdx) => {
+        ex.sets.forEach((set, sIdx) => {
+          const state = userSetsState[`ex_${exIdx}_set_${sIdx}`];
+          if (state && state.completed) {
+            results.push({
+              row: set.row,
+              value: state.val || set.target || set.prev,
+              completed: true
+            });
+          }
+        });
+      });
+
+      const todayStr = workoutData.targetDate || new Date().toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit', year: 'numeric' });
+      const payload = {
+        action: "save_workout",
+        block: currentBlock,
+        date: todayStr,
+        targetCol: workoutData.targetCol || (currentBlock === 1 ? 3 : 7),
+        dateRow: workoutData.dateRow || (currentBlock === 1 ? 2 : 44),
+        results: results
+      };
+
+      if (scriptApiUrl) {
+        try {
+          updateSyncStatus('saving');
+          const response = await fetch(scriptApiUrl, {
+            method: 'POST',
+            mode: 'no-cors', // Apps Script web app standard redirect handling
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+
+          updateSyncStatus('synced');
+          closeFinishModal();
+          showToast("🎉 Тренировка успешно сохранена в Google Таблицу!");
+          playSuccessSound();
+          return;
+        } catch (err) {
+          console.error("Ошибка сохранения в Google Таблицу:", err);
+          updateSyncStatus('error');
+          alert("Не удалось отправить данные в Google Таблицу. Проверьте интернет или настройки Apps Script URL.");
+        } finally {
+          confirmBtn.disabled = false;
+          confirmBtn.textContent = 'Сохранить в таблицу';
+        }
+      } else {
+        // Демо-режим без API
+        setTimeout(() => {
+          confirmBtn.disabled = false;
+          confirmBtn.textContent = 'Сохранить в таблицу';
+          closeFinishModal();
+          showToast("🎉 Тренировка завершена! (Демо-сохранение)");
+          playSuccessSound();
+        }, 600);
+      }
+    }
+
+    // Модалка настроек
+    document.getElementById('open-settings-btn').addEventListener('click', () => {
+      document.getElementById('settings-modal').classList.add('active');
+    });
+
+    function closeSettingsModal() {
+      document.getElementById('settings-modal').classList.remove('active');
+    }
+
+    function saveSettings() {
+      const url = document.getElementById('api-url-input').value.trim();
+      scriptApiUrl = url;
+      localStorage.setItem(API_URL_STORAGE_KEY, url);
+      closeSettingsModal();
+      showToast("Настройки подключения сохранены");
+      loadWorkoutForBlock(currentBlock);
+    }
+
+    // Toast
+    function showToast(text) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-text').textContent = text;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 3500);
+    }
+  </script>
+</body>
+</html>
