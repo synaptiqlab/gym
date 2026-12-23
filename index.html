@@ -1813,7 +1813,7 @@
           setsRowsHtml += `
             <div class="set-row ${isDone ? 'completed' : ''}" id="row-${setKey}">
               <div class="set-number">${sIdx + 1}</div>
-              <div class="set-prev-text">${set.prev || '—'}</div>
+              <div class="set-prev-text">${set.plan || set.target || set.prev || '—'}</div>
               ${todayControlHtml}
               <button class="set-check-btn" id="btn-${setKey}" onclick="toggleSet('${setKey}', ${exIdx}, ${sIdx})">
                 ✔
@@ -1836,9 +1836,9 @@
           <div class="exercise-content">
             <div class="sets-header">
               <div>Сет</div>
-              <div>Было</div>
-              <div>Сегодня</div>
+              <div>План</div>
               <div>Факт</div>
+              <div></div>
             </div>
             ${setsRowsHtml}
           </div>
