@@ -844,10 +844,7 @@
       color: #7ee787;
       border: 1px solid rgba(63, 185, 80, 0.5);
       border-radius: var(--radius-md);
-      padding: 15px;
-      font-size: 16px;
-      font-weight: 800;
-      letter-spacing: 0.2px;
+      padding: 11px 14px;
       cursor: pointer;
       display: flex;
       align-items: center;
@@ -871,10 +868,27 @@
     .finish-btn-content {
       position: relative;
       z-index: 1;
-      display: inline-flex;
+      display: flex;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 8px;
+      gap: 2px;
+      text-align: center;
+      line-height: 1.25;
+    }
+
+    .finish-line-top {
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: 0.1px;
+      transition: font-size 0.2s ease, opacity 0.2s ease;
+    }
+
+    .finish-line-bottom {
+      font-size: 11px;
+      font-weight: 500;
+      opacity: 0.78;
+      transition: font-size 0.2s ease, opacity 0.2s ease;
     }
 
     .finish-btn.all-done {
@@ -886,6 +900,18 @@
 
     .finish-btn.all-done .finish-progress-fill {
       background: transparent;
+    }
+
+    .finish-btn.all-done .finish-line-top {
+      font-size: 12px;
+      font-weight: 600;
+      opacity: 0.92;
+    }
+
+    .finish-btn.all-done .finish-line-bottom {
+      font-size: 16px;
+      font-weight: 800;
+      opacity: 1;
     }
 
     .finish-btn:active {
@@ -1104,12 +1130,13 @@
     <!-- Упражнения будут динамически сгенерированы скриптом -->
   </main>
 
-  <!-- Нижняя панель с кнопкой-прогрессбаром завершения -->
+  <!-- Нижняя панель с двухстрочной кнопкой-прогрессбаром завершения -->
   <div class="bottom-bar">
     <button class="finish-btn" id="finish-btn" onclick="openFinishModal()" disabled>
       <span class="finish-progress-fill" id="finish-progress-fill"></span>
       <span class="finish-btn-content">
-        <span>✔</span> Завершить тренировку (<span id="finish-count">0%</span>)
+        <span class="finish-line-top" id="finish-line-top">Выполнено: 0% — Погнали!</span>
+        <span class="finish-line-bottom" id="finish-line-bottom">Отметьте первый подход</span>
       </span>
     </button>
   </div>
@@ -2161,6 +2188,53 @@
       }
     }
 
+    // 8 статусов прогресса (каждые ~12%) + 10 финальных поздравлений по кругу от тренировки к тренировке
+    const PROGRESS_STATUSES = [
+      'Процесс пошёл',
+      'Уже не зря пришла',
+      'Отлично держишься',
+      'Гантели начинают нервничать',
+      'Ого, машина!',
+      'Тренажёры в шоке',
+      'Куда так топишь?!',
+      'Финишная прямая, жми!'
+    ];
+
+    const FINALE_STATUSES = [
+      'Тренер в шоке, ты легенда! 🏆',
+      'Босс пройден, можно на диван! 🏆',
+      'Официально машина! 🏆',
+      'Абсолютная мощь! 🏆',
+      'Это вообще законно — так круто тренить?! 🔥',
+      'Зал закрывается — ты всё прошла! 🏆',
+      'Гравитация сегодня проиграла! 🚀',
+      'Снимаю шляпу, чемпионка! 👑',
+      '10 из 10, можно смело гордиться собой! ⭐',
+      'Миссия выполнена, ты огонь! 💥'
+    ];
+
+    function getProgressStatusText(percent) {
+      if (percent <= 0) return 'Погнали!';
+      const idx = Math.min(PROGRESS_STATUSES.length - 1, Math.floor((percent - 1) / 12));
+      return PROGRESS_STATUSES[idx];
+    }
+
+    function getWorkoutFinaleStatus() {
+      const todayKey = workoutData?.targetDate || new Date().toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit', year: 'numeric' });
+      try {
+        const savedDate = localStorage.getItem('gym_finale_date');
+        let idx = parseInt(localStorage.getItem('gym_finale_idx') || '-1', 10);
+        if (savedDate !== todayKey || isNaN(idx) || idx < 0) {
+          idx = (isNaN(idx) ? 0 : idx + 1) % FINALE_STATUSES.length;
+          localStorage.setItem('gym_finale_idx', String(idx));
+          localStorage.setItem('gym_finale_date', todayKey);
+        }
+        return FINALE_STATUSES[idx % FINALE_STATUSES.length];
+      } catch (e) {
+        return FINALE_STATUSES[0];
+      }
+    }
+
     // Общий прогресс тренировки
     function updateOverallProgress() {
       if (!workoutData || !workoutData.exercises) return;
@@ -2178,13 +2252,28 @@
       });
 
       const percent = totalSets > 0 ? Math.round((completedSets / totalSets) * 100) : 0;
+      const isAllDone = (totalSets > 0 && completedSets === totalSets);
+
       const fillEl = document.getElementById('finish-progress-fill');
       if (fillEl) fillEl.style.width = `${percent}%`;
-      document.getElementById('finish-count').textContent = `${percent}%`;
+
+      const topEl = document.getElementById('finish-line-top');
+      const bottomEl = document.getElementById('finish-line-bottom');
+
+      if (isAllDone) {
+        if (topEl) topEl.textContent = `100% — ${getWorkoutFinaleStatus()}`;
+        if (bottomEl) bottomEl.textContent = '✔ Завершить тренировку';
+      } else if (completedSets === 0) {
+        if (topEl) topEl.textContent = 'Выполнено: 0% — Погнали!';
+        if (bottomEl) bottomEl.textContent = 'Отметьте первый подход';
+      } else {
+        if (topEl) topEl.textContent = `Выполнено: ${percent}% — ${getProgressStatusText(percent)}`;
+        if (bottomEl) bottomEl.textContent = 'Нажмите, если хотите закончить';
+      }
 
       const finishBtn = document.getElementById('finish-btn');
       finishBtn.disabled = (completedSets === 0);
-      finishBtn.classList.toggle('all-done', totalSets > 0 && completedSets === totalSets);
+      finishBtn.classList.toggle('all-done', isAllDone);
     }
 
     // Таймер отдыха
