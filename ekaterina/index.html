@@ -540,11 +540,9 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      cursor: ns-resize;
-      touch-action: none;
+      cursor: pointer;
       -webkit-user-select: none;
       user-select: none;
-      -webkit-touch-callout: none;
       transition: all 0.15s ease;
     }
 
@@ -1648,7 +1646,7 @@
               <div class="set-today-split">
                 <span class="set-weight-text" id="weight-${setKey}" onclick="openWeightModal('${setKey}', ${exIdx}, ${sIdx})" title="Нажмите, если нужно поменять вес">${parsed.weight}</span>
                 <span class="set-sep">×</span>
-                <button type="button" class="set-reps-chip" id="reps-${setKey}" onpointerdown="startRepsDrum(event, '${setKey}', ${exIdx}, ${sIdx})">${parsed.reps}</button>
+                <button type="button" class="set-reps-chip" id="reps-${setKey}" onclick="openRepsDrum(this, '${setKey}', ${exIdx}, ${sIdx})">${parsed.reps}</button>
               </div>
             `;
           } else {
@@ -1748,9 +1746,7 @@
       }
     }
 
-    function startRepsDrum(e, setKey, exIdx, sIdx) {
-      e.preventDefault();
-      const chipEl = e.currentTarget;
+    function openRepsDrum(chipEl, setKey, exIdx, sIdx) {
       const currentVal = getSetCurrentValue(setKey, exIdx, sIdx);
       const parsed = parseSetValue(currentVal);
       if (!parsed.structured) return;
@@ -1761,9 +1757,9 @@
       drumState = {
         setKey, exIdx, sIdx, parsed, options,
         selectedIdx: initialIdx,
-        startY: e.clientY,
+        startY: 0,
         startIdx: initialIdx,
-        dragging: true,
+        dragging: false,
         moved: false,
         chipEl
       };
