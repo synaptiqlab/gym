@@ -1130,13 +1130,13 @@
     <!-- Упражнения будут динамически сгенерированы скриптом -->
   </main>
 
-  <!-- Нижняя панель с двухстрочной кнопкой-прогрессбаром завершения -->
+  <!-- Нижняя панель с кнопкой-прогрессбаром завершения -->
   <div class="bottom-bar">
     <button class="finish-btn" id="finish-btn" onclick="openFinishModal()" disabled>
       <span class="finish-progress-fill" id="finish-progress-fill"></span>
       <span class="finish-btn-content">
-        <span class="finish-line-top" id="finish-line-top">Выполнено: 0% — Погнали!</span>
-        <span class="finish-line-bottom" id="finish-line-bottom">Отметьте первый подход</span>
+        <span class="finish-line-top" id="finish-line-top">0% — Отметьте первый подход</span>
+        <span class="finish-line-bottom" id="finish-line-bottom" style="display: none;"></span>
       </span>
     </button>
   </div>
@@ -2265,13 +2265,22 @@
 
       if (isAllDone) {
         if (topEl) topEl.textContent = `100% — ${getWorkoutFinaleStatus()}`;
-        if (bottomEl) bottomEl.textContent = '✔ Завершить тренировку';
+        if (bottomEl) {
+          bottomEl.style.display = '';
+          bottomEl.textContent = '✔ Завершить тренировку';
+        }
       } else if (completedSets === 0) {
-        if (topEl) topEl.textContent = 'Выполнено: 0% — Погнали!';
-        if (bottomEl) bottomEl.textContent = 'Отметьте первый подход';
+        if (topEl) topEl.textContent = '0% — Отметьте первый подход';
+        if (bottomEl) {
+          bottomEl.style.display = 'none';
+          bottomEl.textContent = '';
+        }
       } else {
-        if (topEl) topEl.textContent = `Выполнено: ${percent}% — ${getProgressStatusText(percent)}`;
-        if (bottomEl) bottomEl.textContent = 'Нажмите, если хотите закончить';
+        if (topEl) topEl.textContent = `${percent}% — ${getProgressStatusText(percent)}`;
+        if (bottomEl) {
+          bottomEl.style.display = '';
+          bottomEl.textContent = 'Нажмите, если хотите закончить';
+        }
       }
 
       const finishBtn = document.getElementById('finish-btn');
