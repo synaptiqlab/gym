@@ -46,23 +46,25 @@
       user-select: none;
     }
 
-    /* Верхняя панель (Header) */
+    /* Верхняя панель (Header) — закреплена сверху вместе с прогрессом и таймером */
     .header {
       position: sticky;
       top: 0;
       z-index: 50;
-      background: rgba(13, 17, 23, 0.92);
+      background: rgba(13, 17, 23, 0.95);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--border);
-      padding: 14px 18px 12px;
+      padding: 10px 16px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
     }
 
     .top-bar {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 12px;
     }
 
     .logo-box {
@@ -149,11 +151,11 @@
       box-shadow: 0 4px 12px rgba(31, 111, 235, 0.4);
     }
 
-    /* Инфо-панель: статус плана и дата */
+    /* Инфо-панель: даты прошлой и сегодняшней тренировок */
     .info-bar {
-      padding: 12px 18px 6px;
+      padding: 10px 16px 6px;
       display: flex;
-      justify-content: space-between;
+      justify-content: flex-start;
       align-items: center;
       flex-wrap: wrap;
       gap: 8px;
@@ -222,23 +224,23 @@
       border-color: rgba(248, 81, 73, 0.4);
     }
 
-    /* Прогресс тренировки */
+    /* Прогресс тренировки (внутри закреплённой шапки) */
     .progress-section {
-      padding: 0 18px 10px;
+      padding: 0;
     }
 
     .progress-header {
       display: flex;
       justify-content: space-between;
-      font-size: 12px;
+      font-size: 11px;
       color: var(--text-secondary);
       font-weight: 600;
-      margin-bottom: 6px;
+      margin-bottom: 4px;
     }
 
     .progress-track {
       width: 100%;
-      height: 6px;
+      height: 5px;
       background: var(--bg-card);
       border-radius: 3px;
       overflow: hidden;
@@ -252,56 +254,50 @@
       transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
     }
 
-    /* Таймер отдыха (Зеленая стилизация) */
+    /* Таймер отдыха (компактный, внутри закреплённой шапки) */
     .rest-timer-bar {
-      margin: 8px 18px 12px;
+      margin: 0;
       background: linear-gradient(135deg, #101913, #152219);
-      border: 1px solid rgba(63, 185, 80, 0.45);
-      border-radius: var(--radius-md);
-      padding: 10px 14px;
+      border: 1px solid rgba(63, 185, 80, 0.4);
+      border-radius: var(--radius-sm);
+      padding: 6px 10px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      box-shadow: 0 4px 16px rgba(46, 160, 67, 0.18);
+      gap: 8px;
     }
 
     .timer-display {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
     }
 
     .timer-icon {
-      font-size: 20px;
+      font-size: 16px;
       color: var(--accent-green-bright);
     }
 
     .timer-value {
-      font-size: 18px;
+      font-size: 16px;
       font-weight: 800;
       font-variant-numeric: tabular-nums;
       color: #fff;
     }
 
-    .timer-label {
-      font-size: 11px;
-      color: #8b949e;
-      font-weight: 500;
-    }
-
     .timer-buttons {
       display: flex;
-      gap: 6px;
+      gap: 5px;
     }
 
     .timer-btn {
       background: rgba(46, 160, 67, 0.15);
       border: 1px solid rgba(46, 160, 67, 0.4);
       color: #7ee787;
-      padding: 6px 10px;
-      font-size: 12px;
+      padding: 5px 8px;
+      font-size: 11px;
       font-weight: 700;
-      border-radius: var(--radius-sm);
+      border-radius: 6px;
       cursor: pointer;
       transition: all 0.15s;
     }
@@ -442,14 +438,18 @@
     /* Шапка таблицы подходов */
     .sets-header {
       display: grid;
-      grid-template-columns: 38px 1fr 1fr 50px;
-      gap: 8px;
+      grid-template-columns: 28px 0.85fr 1.25fr 46px;
+      gap: 6px;
       padding: 10px 0 6px;
       font-size: 11px;
       font-weight: 700;
       color: var(--text-secondary);
       text-transform: uppercase;
       letter-spacing: 0.5px;
+    }
+
+    .sets-header div:nth-child(1) {
+      text-align: center;
     }
 
     .sets-header div:nth-child(2) {
@@ -467,8 +467,8 @@
     /* Строка подхода */
     .set-row {
       display: grid;
-      grid-template-columns: 38px 1fr 1fr 50px;
-      gap: 8px;
+      grid-template-columns: 28px 0.85fr 1.25fr 46px;
+      gap: 6px;
       align-items: center;
       padding: 8px 0;
       border-bottom: 1px solid rgba(48, 54, 61, 0.35);
@@ -483,21 +483,170 @@
       font-weight: 700;
       color: var(--text-secondary);
       text-align: center;
+      font-variant-numeric: tabular-nums;
     }
 
-    /* Прошлый результат (Read only) */
-    .set-prev-box {
-      background: rgba(33, 38, 45, 0.7);
-      border: 1px solid rgba(48, 54, 61, 0.5);
-      border-radius: var(--radius-sm);
-      padding: 9px 6px;
+    /* Прошлый результат — спокойный плоский текст, без вида кнопки */
+    .set-prev-text {
       font-size: 13px;
-      font-weight: 600;
-      color: #8b949e;
+      font-weight: 500;
+      color: rgba(139, 148, 158, 0.68);
       text-align: center;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
+      padding: 4px 2px;
+    }
+
+    /* Блок «Сегодня»: спокойный вес + чёткое окошечко повторов */
+    .set-today-split {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+
+    .set-weight-text {
+      font-size: 14px;
+      font-weight: 600;
+      color: rgba(240, 246, 252, 0.78);
+      padding: 4px 2px;
+      cursor: pointer;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .set-row.completed .set-weight-text {
+      color: rgba(175, 245, 180, 0.82);
+    }
+
+    .set-sep {
+      font-size: 13px;
+      font-weight: 600;
+      color: rgba(139, 148, 158, 0.65);
+      pointer-events: none;
+    }
+
+    .set-reps-chip {
+      min-width: 44px;
+      height: 36px;
+      padding: 0 8px;
+      background: var(--bg-input);
+      border: 1px solid #484f58;
+      border-radius: var(--radius-sm);
+      color: #ffffff;
+      font-size: 15px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .set-reps-chip:active {
+      transform: scale(0.94);
+      border-color: var(--accent-blue);
+    }
+
+    .set-row.completed .set-reps-chip {
+      border-color: rgba(46, 160, 67, 0.55);
+      color: #aff5b4;
+      background: rgba(46, 160, 67, 0.14);
+    }
+
+    /* Барабан выбора повторений (кодовый замок) */
+    .wheel-modal-card {
+      max-width: 340px;
+      padding: 20px;
+    }
+
+    .wheel-subtitle {
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-bottom: 14px;
+    }
+
+    .wheel-wrapper {
+      position: relative;
+      height: 220px;
+      margin: 0 auto 18px;
+      border-radius: var(--radius-md);
+      background: var(--bg-main);
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+
+    .wheel-highlight {
+      position: absolute;
+      top: 88px;
+      left: 10px;
+      right: 10px;
+      height: 44px;
+      border-radius: var(--radius-sm);
+      background: rgba(31, 111, 235, 0.16);
+      border: 1px solid rgba(88, 166, 255, 0.45);
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .wheel-fade-top,
+    .wheel-fade-bottom {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 76px;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .wheel-fade-top {
+      top: 0;
+      background: linear-gradient(to bottom, rgba(13, 17, 23, 0.96), rgba(13, 17, 23, 0));
+    }
+
+    .wheel-fade-bottom {
+      bottom: 0;
+      background: linear-gradient(to top, rgba(13, 17, 23, 0.96), rgba(13, 17, 23, 0));
+    }
+
+    .wheel-scroll {
+      height: 100%;
+      overflow-y: scroll;
+      scroll-snap-type: y mandatory;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      position: relative;
+      z-index: 0;
+    }
+
+    .wheel-scroll::-webkit-scrollbar {
+      display: none;
+    }
+
+    .wheel-spacer {
+      height: 88px;
+    }
+
+    .wheel-item {
+      height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      scroll-snap-align: center;
+      font-size: 17px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+      cursor: pointer;
+      transition: transform 0.12s ease, color 0.12s ease;
+    }
+
+    .wheel-item.active {
+      font-size: 22px;
+      font-weight: 800;
+      color: #ffffff;
+      transform: scale(1.06);
     }
 
     /* Поле ввода плана на сегодня */
@@ -764,7 +913,7 @@
     <span>✔</span> <span id="toast-text">Сохранено</span>
   </div>
 
-  <!-- Header -->
+  <!-- Header (закреплён сверху: блоки, прогресс, таймер) -->
   <header class="header">
     <div class="top-bar">
       <div class="logo-box">
@@ -785,9 +934,34 @@
         <span>⚡</span> Блок 2
       </button>
     </div>
+
+    <!-- Прогресс выполнения -->
+    <div class="progress-section">
+      <div class="progress-header">
+        <span>Выполнение подходов</span>
+        <span id="progress-text">0 / 0 (0%)</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progress-fill"></div>
+      </div>
+    </div>
+
+    <!-- Таймер отдыха между подходами -->
+    <div class="rest-timer-bar">
+      <div class="timer-display">
+        <div class="timer-icon">⏱️</div>
+        <div class="timer-value" id="timer-display">01:30</div>
+      </div>
+      <div class="timer-buttons">
+        <button class="timer-btn" onclick="setTimer(60, this)">60с</button>
+        <button class="timer-btn active" onclick="setTimer(90, this)">90с</button>
+        <button class="timer-btn" onclick="setTimer(120, this)">120с</button>
+        <button class="timer-btn" id="timer-toggle-btn" onclick="toggleTimer()">▶</button>
+      </div>
+    </div>
   </header>
 
-  <!-- Инфо-панель: Прошлая и Сегодняшняя даты + статус автосохранения -->
+  <!-- Инфо-панель: Прошлая и Сегодняшняя даты -->
   <div class="info-bar">
     <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
       <div class="date-badge prev-date-badge" id="prev-date-badge" title="Дата прошлой тренировки">
@@ -796,37 +970,6 @@
       <div class="date-badge today-date-badge" id="today-date-badge" title="Дата сегодняшней тренировки">
         <span class="badge-lbl">Сегодня:</span> <span id="today-date-val">...</span>
       </div>
-    </div>
-    <div class="sync-status-badge synced" id="sync-status-badge" title="Статус синхронизации с Google Таблицей">
-      <span id="sync-icon">☁️</span> <span id="sync-text">Синхронизировано</span>
-    </div>
-  </div>
-
-  <!-- Прогресс выполнения -->
-  <div class="progress-section">
-    <div class="progress-header">
-      <span>Выполнение подходов</span>
-      <span id="progress-text">0 / 0 (0%)</span>
-    </div>
-    <div class="progress-track">
-      <div class="progress-fill" id="progress-fill"></div>
-    </div>
-  </div>
-
-  <!-- Таймер отдыха между подходами -->
-  <div class="rest-timer-bar">
-    <div class="timer-display">
-      <div class="timer-icon">⏱️</div>
-      <div>
-        <div class="timer-value" id="timer-display">01:30</div>
-        <div class="timer-label">Таймер отдыха</div>
-      </div>
-    </div>
-    <div class="timer-buttons">
-      <button class="timer-btn" onclick="setTimer(60)">60с</button>
-      <button class="timer-btn active" onclick="setTimer(90)">90с</button>
-      <button class="timer-btn" onclick="setTimer(120)">120с</button>
-      <button class="timer-btn" id="timer-toggle-btn" onclick="toggleTimer()">▶</button>
     </div>
   </div>
 
@@ -854,6 +997,38 @@
         <button class="btn-primary" id="confirm-save-btn" onclick="saveWorkout()">
           Сохранить в таблицу
         </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Модальное окно барабана повторений (кодовый замок 6–18) -->
+  <div class="modal-overlay" id="reps-wheel-modal" onclick="if(event.target===this) closeRepsWheel()">
+    <div class="modal-card wheel-modal-card">
+      <div class="modal-title" style="font-size: 18px;">Повторения</div>
+      <div class="wheel-subtitle" id="reps-wheel-subtitle">Подход 1</div>
+      <div class="wheel-wrapper">
+        <div class="wheel-highlight"></div>
+        <div class="wheel-fade-top"></div>
+        <div class="wheel-fade-bottom"></div>
+        <div class="wheel-scroll" id="reps-wheel-scroll"></div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn-secondary" onclick="closeRepsWheel()">Отмена</button>
+        <button class="btn-primary" onclick="confirmRepsWheel()">Готово</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Модальное окно изменения веса (резервное) -->
+  <div class="modal-overlay" id="weight-edit-modal" onclick="if(event.target===this) closeWeightModal()">
+    <div class="modal-card wheel-modal-card">
+      <div class="modal-title" style="font-size: 18px;">Изменить вес</div>
+      <div class="wheel-subtitle" id="weight-modal-subtitle">Подход 1</div>
+      <label class="modal-input-label">Вес (кг):</label>
+      <input type="text" inputmode="decimal" class="modal-input" id="weight-modal-input" placeholder="Например: 25 или 2,5">
+      <div class="modal-actions">
+        <button class="btn-secondary" onclick="closeWeightModal()">Отмена</button>
+        <button class="btn-primary" onclick="confirmWeightModal()">Сохранить</button>
       </div>
     </div>
   </div>
@@ -1400,6 +1575,30 @@
       updateSyncStatus('synced');
     }
 
+    // Парсинг строки вида "25х14" или "2,5x10" в вес + разделитель + повторения
+    function parseSetValue(raw) {
+      const str = String(raw || '').trim();
+      const m = str.match(/^(.*?)([xхXХ])\s*(\d+|МАХ|MAX)(.*)$/i);
+      if (m) {
+        return {
+          structured: true,
+          weight: m[1].trim(),
+          sep: 'х',
+          reps: m[3].trim(),
+          suffix: m[4] || ''
+        };
+      }
+      return { structured: false, raw: str };
+    }
+
+    function getSetCurrentValue(setKey, exIdx, sIdx) {
+      if (userSetsState[setKey]?.val !== undefined) {
+        return userSetsState[setKey].val;
+      }
+      const set = workoutData?.exercises?.[exIdx]?.sets?.[sIdx];
+      return set ? (set.target || set.prev || '') : '';
+    }
+
     // Отрисовка упражнений в виде аккордеонов (изначально свернуты)
     function renderExercises(exercises) {
       const container = document.getElementById('exercise-list');
@@ -1426,17 +1625,33 @@
           }
           const currentVal = userSetsState[setKey]?.val !== undefined ? userSetsState[setKey].val : (set.target || set.prev);
           const isDone = !!userSetsState[setKey]?.completed;
+          const parsed = parseSetValue(currentVal);
 
-          setsRowsHtml += `
-            <div class="set-row ${isDone ? 'completed' : ''}" id="row-${setKey}">
-              <div class="set-number">#${sIdx + 1}</div>
-              <div class="set-prev-box" title="Было на прошлой">${set.prev || '—'}</div>
+          let todayControlHtml = '';
+          if (parsed.structured) {
+            todayControlHtml = `
+              <div class="set-today-split">
+                <span class="set-weight-text" id="weight-${setKey}" onclick="openWeightModal('${setKey}', ${exIdx}, ${sIdx})" title="Нажмите, если нужно поменять вес">${parsed.weight}</span>
+                <span class="set-sep">×</span>
+                <button type="button" class="set-reps-chip" id="reps-${setKey}" onclick="openRepsWheel('${setKey}', ${exIdx}, ${sIdx})">${parsed.reps}</button>
+              </div>
+            `;
+          } else {
+            todayControlHtml = `
               <div class="set-input-box">
                 <input type="text" class="set-input" id="input-${setKey}" 
                        value="${currentVal}" 
                        oninput="onSetInputChange('${setKey}', this.value, ${exIdx}, ${sIdx})"
                        onfocus="this.select()">
               </div>
+            `;
+          }
+
+          setsRowsHtml += `
+            <div class="set-row ${isDone ? 'completed' : ''}" id="row-${setKey}">
+              <div class="set-number">${sIdx + 1}</div>
+              <div class="set-prev-text">${set.prev || '—'}</div>
+              ${todayControlHtml}
               <button class="set-check-btn" id="btn-${setKey}" onclick="toggleSet('${setKey}', ${exIdx}, ${sIdx})">
                 ✔
               </button>
@@ -1473,6 +1688,139 @@
       updateOverallProgress();
     }
 
+    // --- Барабан выбора повторений (кодовый замок 6–18) ---
+    const WHEEL_ITEM_HEIGHT = 44;
+    let wheelContext = null; // { setKey, exIdx, sIdx, parsed, options, selectedIdx }
+    let wheelScrollBound = false;
+
+    function buildRepsOptions(currentReps) {
+      const options = [];
+      for (let n = 6; n <= 18; n++) options.push(String(n));
+      const curStr = String(currentReps || '').trim();
+      if (curStr && !options.includes(curStr)) {
+        const asNum = parseInt(curStr, 10);
+        if (!isNaN(asNum) && asNum < 6) {
+          options.unshift(curStr);
+        } else {
+          options.push(curStr);
+        }
+      }
+      return options;
+    }
+
+    function updateWheelActiveItem(scrollEl) {
+      if (!wheelContext) return;
+      const idx = Math.max(0, Math.min(wheelContext.options.length - 1, Math.round(scrollEl.scrollTop / WHEEL_ITEM_HEIGHT)));
+      if (idx !== wheelContext.selectedIdx) {
+        wheelContext.selectedIdx = idx;
+        if (navigator.vibrate) navigator.vibrate(8);
+      }
+      const items = scrollEl.querySelectorAll('.wheel-item');
+      items.forEach((el, i) => el.classList.toggle('active', i === idx));
+    }
+
+    function openRepsWheel(setKey, exIdx, sIdx) {
+      const currentVal = getSetCurrentValue(setKey, exIdx, sIdx);
+      const parsed = parseSetValue(currentVal);
+      if (!parsed.structured) return;
+
+      const options = buildRepsOptions(parsed.reps);
+      const initialIdx = Math.max(0, options.indexOf(parsed.reps));
+      wheelContext = { setKey, exIdx, sIdx, parsed, options, selectedIdx: initialIdx };
+
+      const exName = workoutData?.exercises?.[exIdx]?.name || '';
+      document.getElementById('reps-wheel-subtitle').textContent =
+        `${exName} · Подход ${sIdx + 1} (${parsed.weight} кг)`;
+
+      const scrollEl = document.getElementById('reps-wheel-scroll');
+      scrollEl.innerHTML =
+        `<div class="wheel-spacer"></div>` +
+        options.map((opt, idx) =>
+          `<div class="wheel-item ${idx === initialIdx ? 'active' : ''}" onclick="scrollWheelTo(${idx})">${opt}</div>`
+        ).join('') +
+        `<div class="wheel-spacer"></div>`;
+
+      if (!wheelScrollBound) {
+        scrollEl.addEventListener('scroll', () => updateWheelActiveItem(scrollEl), { passive: true });
+        wheelScrollBound = true;
+      }
+
+      document.getElementById('reps-wheel-modal').classList.add('active');
+      requestAnimationFrame(() => {
+        scrollEl.scrollTop = initialIdx * WHEEL_ITEM_HEIGHT;
+        updateWheelActiveItem(scrollEl);
+      });
+    }
+
+    function scrollWheelTo(idx) {
+      const scrollEl = document.getElementById('reps-wheel-scroll');
+      scrollEl.scrollTo({ top: idx * WHEEL_ITEM_HEIGHT, behavior: 'smooth' });
+    }
+
+    function closeRepsWheel() {
+      document.getElementById('reps-wheel-modal').classList.remove('active');
+      wheelContext = null;
+    }
+
+    function confirmRepsWheel() {
+      if (!wheelContext) return;
+      const { setKey, exIdx, sIdx, parsed, options, selectedIdx } = wheelContext;
+      const chosenReps = options[selectedIdx] || parsed.reps;
+      const newVal = `${parsed.weight}${parsed.sep}${chosenReps}${parsed.suffix}`;
+
+      const chipEl = document.getElementById(`reps-${setKey}`);
+      if (chipEl) chipEl.textContent = chosenReps;
+
+      onSetInputChange(setKey, newVal, exIdx, sIdx);
+      closeRepsWheel();
+    }
+
+    // --- Резервное изменение веса ---
+    let weightContext = null;
+
+    function openWeightModal(setKey, exIdx, sIdx) {
+      const currentVal = getSetCurrentValue(setKey, exIdx, sIdx);
+      const parsed = parseSetValue(currentVal);
+      if (!parsed.structured) return;
+
+      weightContext = { setKey, exIdx, sIdx, parsed };
+      const exName = workoutData?.exercises?.[exIdx]?.name || '';
+      document.getElementById('weight-modal-subtitle').textContent = `${exName} · Подход ${sIdx + 1}`;
+      const inputEl = document.getElementById('weight-modal-input');
+      inputEl.value = parsed.weight;
+
+      document.getElementById('weight-edit-modal').classList.add('active');
+      setTimeout(() => {
+        inputEl.focus();
+        inputEl.select();
+      }, 60);
+    }
+
+    function closeWeightModal() {
+      document.getElementById('weight-edit-modal').classList.remove('active');
+      weightContext = null;
+    }
+
+    function confirmWeightModal() {
+      if (!weightContext) return;
+      const { setKey, exIdx, sIdx, parsed } = weightContext;
+      const rawWeight = document.getElementById('weight-modal-input').value.trim();
+      if (!rawWeight) {
+        closeWeightModal();
+        return;
+      }
+      const newVal = `${rawWeight}${parsed.sep}${parsed.reps}${parsed.suffix}`;
+      const weightEl = document.getElementById(`weight-${setKey}`);
+      if (weightEl) weightEl.textContent = rawWeight;
+
+      onSetInputChange(setKey, newVal, exIdx, sIdx);
+      closeWeightModal();
+    }
+
+    document.getElementById('weight-modal-input').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') confirmWeightModal();
+    });
+
     // Раскрытие/сворачивание аккордеона
     function toggleAccordion(exIdx) {
       const card = document.getElementById(`card-ex-${exIdx}`);
@@ -1481,7 +1829,7 @@
       }
     }
 
-    // Изменение значения в инпуте
+    // Изменение значения в инпуте / барабане / весе
     function onSetInputChange(setKey, val, exIdx, sIdx) {
       if (!userSetsState[setKey]) {
         userSetsState[setKey] = { completed: false, val: val };
@@ -1500,12 +1848,13 @@
     function toggleSet(setKey, exIdx, sIdx) {
       const inputEl = document.getElementById(`input-${setKey}`);
       const rowEl = document.getElementById(`row-${setKey}`);
+      const currentVal = inputEl ? inputEl.value : getSetCurrentValue(setKey, exIdx, sIdx);
 
       if (!userSetsState[setKey]) {
-        userSetsState[setKey] = { completed: true, val: inputEl.value };
+        userSetsState[setKey] = { completed: true, val: currentVal };
       } else {
         userSetsState[setKey].completed = !userSetsState[setKey].completed;
-        userSetsState[setKey].val = inputEl.value;
+        userSetsState[setKey].val = currentVal;
       }
 
       const isCompleted = userSetsState[setKey].completed;
@@ -1522,7 +1871,7 @@
       saveLocalSessionState();
 
       // 2. Отправляем в Google Таблицу на лету
-      syncSingleSetToSheet(exIdx, sIdx, isCompleted, inputEl.value);
+      syncSingleSetToSheet(exIdx, sIdx, isCompleted, currentVal);
 
       updateExerciseBadge(exIdx);
       updateOverallProgress();
@@ -1618,9 +1967,9 @@
     }
 
     // Таймер отдыха
-    function setTimer(seconds) {
-      document.querySelectorAll('.timer-btn').forEach(b => b.classList.remove('active'));
-      event.target.classList.add('active');
+    function setTimer(seconds, btnEl) {
+      document.querySelectorAll('.timer-btn:not(#timer-toggle-btn)').forEach(b => b.classList.remove('active'));
+      if (btnEl) btnEl.classList.add('active');
       timerDuration = seconds;
       timerRemaining = seconds;
       updateTimerDisplay();
