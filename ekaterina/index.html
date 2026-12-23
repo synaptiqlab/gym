@@ -842,10 +842,12 @@
     }
 
     .finish-btn {
+      position: relative;
+      overflow: hidden;
       width: 100%;
-      background: rgba(46, 160, 67, 0.16);
+      background: var(--bg-card);
       color: #7ee787;
-      border: 1px solid rgba(63, 185, 80, 0.55);
+      border: 1px solid rgba(63, 185, 80, 0.5);
       border-radius: var(--radius-md);
       padding: 15px;
       font-size: 16px;
@@ -855,9 +857,29 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 10px;
       box-shadow: none;
-      transition: all 0.25s ease;
+      transition: border-color 0.25s ease, color 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+    }
+
+    .finish-progress-fill {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      width: 0%;
+      background: rgba(46, 160, 67, 0.28);
+      pointer-events: none;
+      z-index: 0;
+      transition: width 0.35s cubic-bezier(0.4, 0, 0.2, 1), background 0.25s ease;
+    }
+
+    .finish-btn-content {
+      position: relative;
+      z-index: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
     }
 
     .finish-btn.all-done {
@@ -865,6 +887,10 @@
       color: #fff;
       border-color: var(--accent-green-bright);
       box-shadow: 0 6px 20px rgba(46, 160, 67, 0.4);
+    }
+
+    .finish-btn.all-done .finish-progress-fill {
+      background: transparent;
     }
 
     .finish-btn:active {
@@ -1047,17 +1073,6 @@
       </button>
     </div>
 
-    <!-- Прогресс выполнения -->
-    <div class="progress-section">
-      <div class="progress-header">
-        <span>Выполнение подходов</span>
-        <span id="progress-text">0 / 0 (0%)</span>
-      </div>
-      <div class="progress-track">
-        <div class="progress-fill" id="progress-fill"></div>
-      </div>
-    </div>
-
     <!-- Таймер отдыха между подходами -->
     <div class="rest-timer-bar" id="rest-timer-bar">
       <div class="timer-display">
@@ -1096,10 +1111,13 @@
     <!-- Упражнения будут динамически сгенерированы скриптом -->
   </main>
 
-  <!-- Нижняя панель с кнопкой завершения -->
+  <!-- Нижняя панель с кнопкой-прогрессбаром завершения -->
   <div class="bottom-bar">
-    <button class="finish-btn" id="finish-btn" onclick="openFinishModal()">
-      <span>✔</span> Завершить тренировку (<span id="finish-count">0%</span>)
+    <button class="finish-btn" id="finish-btn" onclick="openFinishModal()" disabled>
+      <span class="finish-progress-fill" id="finish-progress-fill"></span>
+      <span class="finish-btn-content">
+        <span>✔</span> Завершить тренировку (<span id="finish-count">0%</span>)
+      </span>
     </button>
   </div>
 
@@ -2151,8 +2169,8 @@
       });
 
       const percent = totalSets > 0 ? Math.round((completedSets / totalSets) * 100) : 0;
-      document.getElementById('progress-text').textContent = `${completedSets} / ${totalSets} (${percent}%)`;
-      document.getElementById('progress-fill').style.width = `${percent}%`;
+      const fillEl = document.getElementById('finish-progress-fill');
+      if (fillEl) fillEl.style.width = `${percent}%`;
       document.getElementById('finish-count').textContent = `${percent}%`;
 
       const finishBtn = document.getElementById('finish-btn');
