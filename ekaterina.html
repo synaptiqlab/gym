@@ -540,13 +540,19 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      cursor: pointer;
+      cursor: ns-resize;
+      touch-action: none;
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
       transition: all 0.15s ease;
     }
 
-    .set-reps-chip:active {
-      transform: scale(0.94);
+    .set-reps-chip:active,
+    .set-reps-chip.scrubbing {
+      transform: scale(0.95);
       border-color: var(--accent-blue);
+      box-shadow: 0 0 0 2px rgba(88, 166, 255, 0.25);
     }
 
     .set-row.completed .set-reps-chip {
@@ -555,7 +561,107 @@
       background: rgba(46, 160, 67, 0.14);
     }
 
-    /* Барабан выбора повторений (кодовый замок) */
+    /* Встроенный плавающий барабан повторений прямо над ячейкой (зажал → прокрутил → отпустил) */
+    .inline-drum-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 140;
+      display: none;
+      background: transparent;
+    }
+
+    .inline-drum-backdrop.active {
+      display: block;
+    }
+
+    .inline-reps-drum {
+      position: fixed;
+      z-index: 150;
+      width: 66px;
+      height: 156px;
+      border-radius: 14px;
+      background: rgba(22, 27, 34, 0.97);
+      border: 1px solid rgba(88, 166, 255, 0.55);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(255, 255, 255, 0.06) inset;
+      overflow: hidden;
+      display: none;
+      touch-action: none;
+      -webkit-user-select: none;
+      user-select: none;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+
+    .inline-reps-drum.active {
+      display: block;
+      animation: drumPopIn 0.12s ease-out;
+    }
+
+    @keyframes drumPopIn {
+      from { opacity: 0; transform: scale(0.88); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .inline-drum-highlight {
+      position: absolute;
+      top: 60px;
+      left: 5px;
+      right: 5px;
+      height: 36px;
+      border-radius: 8px;
+      background: rgba(31, 111, 235, 0.22);
+      border: 1px solid rgba(88, 166, 255, 0.5);
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .inline-drum-fade-top,
+    .inline-drum-fade-bottom {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 48px;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .inline-drum-fade-top {
+      top: 0;
+      background: linear-gradient(to bottom, rgba(22, 27, 34, 0.98), rgba(22, 27, 34, 0));
+    }
+
+    .inline-drum-fade-bottom {
+      bottom: 0;
+      background: linear-gradient(to top, rgba(22, 27, 34, 0.98), rgba(22, 27, 34, 0));
+    }
+
+    .inline-drum-track {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 0;
+      will-change: transform;
+      z-index: 0;
+    }
+
+    .inline-drum-item {
+      height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+      cursor: pointer;
+    }
+
+    .inline-drum-item.active {
+      font-size: 20px;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
     .wheel-modal-card {
       max-width: 340px;
       padding: 20px;
@@ -565,88 +671,6 @@
       font-size: 13px;
       color: var(--text-secondary);
       margin-bottom: 14px;
-    }
-
-    .wheel-wrapper {
-      position: relative;
-      height: 220px;
-      margin: 0 auto 18px;
-      border-radius: var(--radius-md);
-      background: var(--bg-main);
-      border: 1px solid var(--border);
-      overflow: hidden;
-    }
-
-    .wheel-highlight {
-      position: absolute;
-      top: 88px;
-      left: 10px;
-      right: 10px;
-      height: 44px;
-      border-radius: var(--radius-sm);
-      background: rgba(31, 111, 235, 0.16);
-      border: 1px solid rgba(88, 166, 255, 0.45);
-      pointer-events: none;
-      z-index: 1;
-    }
-
-    .wheel-fade-top,
-    .wheel-fade-bottom {
-      position: absolute;
-      left: 0;
-      right: 0;
-      height: 76px;
-      pointer-events: none;
-      z-index: 2;
-    }
-
-    .wheel-fade-top {
-      top: 0;
-      background: linear-gradient(to bottom, rgba(13, 17, 23, 0.96), rgba(13, 17, 23, 0));
-    }
-
-    .wheel-fade-bottom {
-      bottom: 0;
-      background: linear-gradient(to top, rgba(13, 17, 23, 0.96), rgba(13, 17, 23, 0));
-    }
-
-    .wheel-scroll {
-      height: 100%;
-      overflow-y: scroll;
-      scroll-snap-type: y mandatory;
-      -webkit-overflow-scrolling: touch;
-      scrollbar-width: none;
-      position: relative;
-      z-index: 0;
-    }
-
-    .wheel-scroll::-webkit-scrollbar {
-      display: none;
-    }
-
-    .wheel-spacer {
-      height: 88px;
-    }
-
-    .wheel-item {
-      height: 44px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      scroll-snap-align: center;
-      font-size: 17px;
-      font-weight: 600;
-      color: var(--text-secondary);
-      font-variant-numeric: tabular-nums;
-      cursor: pointer;
-      transition: transform 0.12s ease, color 0.12s ease;
-    }
-
-    .wheel-item.active {
-      font-size: 22px;
-      font-weight: 800;
-      color: #ffffff;
-      transform: scale(1.06);
     }
 
     /* Поле ввода плана на сегодня */
@@ -1001,22 +1025,13 @@
     </div>
   </div>
 
-  <!-- Модальное окно барабана повторений (кодовый замок 6–18) -->
-  <div class="modal-overlay" id="reps-wheel-modal" onclick="if(event.target===this) closeRepsWheel()">
-    <div class="modal-card wheel-modal-card">
-      <div class="modal-title" style="font-size: 18px;">Повторения</div>
-      <div class="wheel-subtitle" id="reps-wheel-subtitle">Подход 1</div>
-      <div class="wheel-wrapper">
-        <div class="wheel-highlight"></div>
-        <div class="wheel-fade-top"></div>
-        <div class="wheel-fade-bottom"></div>
-        <div class="wheel-scroll" id="reps-wheel-scroll"></div>
-      </div>
-      <div class="modal-actions">
-        <button class="btn-secondary" onclick="closeRepsWheel()">Отмена</button>
-        <button class="btn-primary" onclick="confirmRepsWheel()">Готово</button>
-      </div>
-    </div>
+  <!-- Встроенный плавающий барабан повторений (6–18) прямо над ячейкой -->
+  <div class="inline-drum-backdrop" id="inline-drum-backdrop"></div>
+  <div class="inline-reps-drum" id="inline-reps-drum">
+    <div class="inline-drum-highlight"></div>
+    <div class="inline-drum-fade-top"></div>
+    <div class="inline-drum-fade-bottom"></div>
+    <div class="inline-drum-track" id="inline-drum-track"></div>
   </div>
 
   <!-- Модальное окно изменения веса (резервное) -->
@@ -1633,7 +1648,7 @@
               <div class="set-today-split">
                 <span class="set-weight-text" id="weight-${setKey}" onclick="openWeightModal('${setKey}', ${exIdx}, ${sIdx})" title="Нажмите, если нужно поменять вес">${parsed.weight}</span>
                 <span class="set-sep">×</span>
-                <button type="button" class="set-reps-chip" id="reps-${setKey}" onclick="openRepsWheel('${setKey}', ${exIdx}, ${sIdx})">${parsed.reps}</button>
+                <button type="button" class="set-reps-chip" id="reps-${setKey}" onpointerdown="startRepsDrum(event, '${setKey}', ${exIdx}, ${sIdx})">${parsed.reps}</button>
               </div>
             `;
           } else {
@@ -1688,10 +1703,11 @@
       updateOverallProgress();
     }
 
-    // --- Барабан выбора повторений (кодовый замок 6–18) ---
-    const WHEEL_ITEM_HEIGHT = 44;
-    let wheelContext = null; // { setKey, exIdx, sIdx, parsed, options, selectedIdx }
-    let wheelScrollBound = false;
+    // --- Плавающий барабан повторений прямо над ячейкой (зажал → прокрутил → отпустил) ---
+    const DRUM_ITEM_H = 36;
+    const DRUM_CENTER_Y = 60; // (156 - 36) / 2
+    const DRUM_STEP_PX = 26;
+    let drumState = null; // { setKey, exIdx, sIdx, parsed, options, selectedIdx, startY, startIdx, dragging, moved, chipEl }
 
     function buildRepsOptions(currentReps) {
       const options = [];
@@ -1708,72 +1724,157 @@
       return options;
     }
 
-    function updateWheelActiveItem(scrollEl) {
-      if (!wheelContext) return;
-      const idx = Math.max(0, Math.min(wheelContext.options.length - 1, Math.round(scrollEl.scrollTop / WHEEL_ITEM_HEIGHT)));
-      if (idx !== wheelContext.selectedIdx) {
-        wheelContext.selectedIdx = idx;
-        if (navigator.vibrate) navigator.vibrate(8);
-      }
-      const items = scrollEl.querySelectorAll('.wheel-item');
-      items.forEach((el, i) => el.classList.toggle('active', i === idx));
+    function positionDrumTrack(posFloat, smooth = false) {
+      const trackEl = document.getElementById('inline-drum-track');
+      if (!trackEl) return;
+      trackEl.style.transition = smooth ? 'transform 0.14s ease-out' : 'none';
+      const y = DRUM_CENTER_Y - posFloat * DRUM_ITEM_H;
+      trackEl.style.transform = `translate3d(0, ${y}px, 0)`;
     }
 
-    function openRepsWheel(setKey, exIdx, sIdx) {
+    function updateDrumHighlight(idx) {
+      if (!drumState) return;
+      const clamped = Math.max(0, Math.min(drumState.options.length - 1, idx));
+      if (clamped !== drumState.selectedIdx) {
+        drumState.selectedIdx = clamped;
+        if (navigator.vibrate) navigator.vibrate(8);
+      }
+      const trackEl = document.getElementById('inline-drum-track');
+      trackEl.querySelectorAll('.inline-drum-item').forEach((el, i) => {
+        el.classList.toggle('active', i === clamped);
+      });
+      if (drumState.chipEl) {
+        drumState.chipEl.textContent = drumState.options[clamped];
+      }
+    }
+
+    function startRepsDrum(e, setKey, exIdx, sIdx) {
+      e.preventDefault();
+      const chipEl = e.currentTarget;
       const currentVal = getSetCurrentValue(setKey, exIdx, sIdx);
       const parsed = parseSetValue(currentVal);
       if (!parsed.structured) return;
 
       const options = buildRepsOptions(parsed.reps);
       const initialIdx = Math.max(0, options.indexOf(parsed.reps));
-      wheelContext = { setKey, exIdx, sIdx, parsed, options, selectedIdx: initialIdx };
 
-      const exName = workoutData?.exercises?.[exIdx]?.name || '';
-      document.getElementById('reps-wheel-subtitle').textContent =
-        `${exName} · Подход ${sIdx + 1} (${parsed.weight} кг)`;
+      drumState = {
+        setKey, exIdx, sIdx, parsed, options,
+        selectedIdx: initialIdx,
+        startY: e.clientY,
+        startIdx: initialIdx,
+        dragging: true,
+        moved: false,
+        chipEl
+      };
 
-      const scrollEl = document.getElementById('reps-wheel-scroll');
-      scrollEl.innerHTML =
-        `<div class="wheel-spacer"></div>` +
-        options.map((opt, idx) =>
-          `<div class="wheel-item ${idx === initialIdx ? 'active' : ''}" onclick="scrollWheelTo(${idx})">${opt}</div>`
-        ).join('') +
-        `<div class="wheel-spacer"></div>`;
+      chipEl.classList.add('scrubbing');
 
-      if (!wheelScrollBound) {
-        scrollEl.addEventListener('scroll', () => updateWheelActiveItem(scrollEl), { passive: true });
-        wheelScrollBound = true;
-      }
+      const drumEl = document.getElementById('inline-reps-drum');
+      const trackEl = document.getElementById('inline-drum-track');
+      const backdropEl = document.getElementById('inline-drum-backdrop');
 
-      document.getElementById('reps-wheel-modal').classList.add('active');
-      requestAnimationFrame(() => {
-        scrollEl.scrollTop = initialIdx * WHEEL_ITEM_HEIGHT;
-        updateWheelActiveItem(scrollEl);
-      });
+      trackEl.innerHTML = options.map((opt, idx) =>
+        `<div class="inline-drum-item ${idx === initialIdx ? 'active' : ''}" data-idx="${idx}">${opt}</div>`
+      ).join('');
+
+      // Позиционируем компактный барабан ровно поверх кнопки повторений
+      const rect = chipEl.getBoundingClientRect();
+      const drumW = 66;
+      const drumH = 156;
+      let left = rect.left + rect.width / 2 - drumW / 2;
+      let top = rect.top + rect.height / 2 - drumH / 2;
+      left = Math.max(8, Math.min(window.innerWidth - drumW - 8, left));
+      top = Math.max(8, Math.min(window.innerHeight - drumH - 8, top));
+
+      drumEl.style.left = `${left}px`;
+      drumEl.style.top = `${top}px`;
+
+      positionDrumTrack(initialIdx, false);
+      backdropEl.classList.add('active');
+      drumEl.classList.add('active');
     }
 
-    function scrollWheelTo(idx) {
-      const scrollEl = document.getElementById('reps-wheel-scroll');
-      scrollEl.scrollTo({ top: idx * WHEEL_ITEM_HEIGHT, behavior: 'smooth' });
-    }
-
-    function closeRepsWheel() {
-      document.getElementById('reps-wheel-modal').classList.remove('active');
-      wheelContext = null;
-    }
-
-    function confirmRepsWheel() {
-      if (!wheelContext) return;
-      const { setKey, exIdx, sIdx, parsed, options, selectedIdx } = wheelContext;
+    function commitAndCloseDrum() {
+      if (!drumState) return;
+      const { setKey, exIdx, sIdx, parsed, options, selectedIdx, chipEl } = drumState;
       const chosenReps = options[selectedIdx] || parsed.reps;
       const newVal = `${parsed.weight}${parsed.sep}${chosenReps}${parsed.suffix}`;
 
-      const chipEl = document.getElementById(`reps-${setKey}`);
-      if (chipEl) chipEl.textContent = chosenReps;
+      if (chipEl) {
+        chipEl.textContent = chosenReps;
+        chipEl.classList.remove('scrubbing');
+      }
+
+      document.getElementById('inline-reps-drum').classList.remove('active');
+      document.getElementById('inline-drum-backdrop').classList.remove('active');
+      drumState = null;
 
       onSetInputChange(setKey, newVal, exIdx, sIdx);
-      closeRepsWheel();
     }
+
+    // Глобальные обработчики перетаскивания для плавной прокрутки пальцем/мышью
+    window.addEventListener('pointermove', (e) => {
+      if (!drumState || !drumState.dragging) return;
+      e.preventDefault();
+      const dy = drumState.startY - e.clientY;
+      if (Math.abs(dy) >= 8) drumState.moved = true;
+      const rawPos = drumState.startIdx + dy / DRUM_STEP_PX;
+      const clampedPos = Math.max(0, Math.min(drumState.options.length - 1, rawPos));
+      positionDrumTrack(clampedPos, false);
+      updateDrumHighlight(Math.round(clampedPos));
+    }, { passive: false });
+
+    function finishDrumPointer() {
+      if (!drumState || !drumState.dragging) return;
+      drumState.dragging = false;
+      if (drumState.moved) {
+        // Пользователь зажал, прокрутил и отпустил — сразу применяем и закрываем!
+        commitAndCloseDrum();
+      } else {
+        // Если это был короткий тап — оставляем барабан открытым, чтобы можно было крутить или ткнуть цифру
+        positionDrumTrack(drumState.selectedIdx, true);
+      }
+    }
+
+    window.addEventListener('pointerup', finishDrumPointer);
+    window.addEventListener('pointercancel', finishDrumPointer);
+
+    // Если барабан оставлен открытым после короткого тапа: можно крутить по нему, тапать цифру или колесом мыши
+    document.getElementById('inline-reps-drum').addEventListener('pointerdown', (e) => {
+      if (!drumState) return;
+      e.preventDefault();
+      drumState.dragging = true;
+      drumState.moved = false;
+      drumState.startY = e.clientY;
+      drumState.startIdx = drumState.selectedIdx;
+    });
+
+    document.getElementById('inline-reps-drum').addEventListener('click', (e) => {
+      if (!drumState || drumState.moved) return;
+      const item = e.target.closest('.inline-drum-item');
+      if (item) {
+        const idx = parseInt(item.dataset.idx, 10);
+        if (!isNaN(idx)) {
+          updateDrumHighlight(idx);
+          commitAndCloseDrum();
+        }
+      }
+    });
+
+    document.getElementById('inline-reps-drum').addEventListener('wheel', (e) => {
+      if (!drumState) return;
+      e.preventDefault();
+      const step = e.deltaY > 0 ? 1 : -1;
+      const next = Math.max(0, Math.min(drumState.options.length - 1, drumState.selectedIdx + step));
+      updateDrumHighlight(next);
+      positionDrumTrack(next, true);
+    }, { passive: false });
+
+    document.getElementById('inline-drum-backdrop').addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      commitAndCloseDrum();
+    });
 
     // --- Резервное изменение веса ---
     let weightContext = null;
