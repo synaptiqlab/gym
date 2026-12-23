@@ -2110,7 +2110,10 @@
       if (isCompleted) {
         playSuccessSound();
         if (navigator.vibrate) navigator.vibrate(35);
-        // Запуск таймера отдыха
+        // Автовыбор времени отдыха по номеру подхода: 1-й -> 90с, 2-й -> 120с, 3+ -> 180с
+        const autoSec = sIdx === 0 ? 90 : (sIdx === 1 ? 120 : 180);
+        const autoSegIdx = sIdx === 0 ? 0 : (sIdx === 1 ? 1 : 2);
+        selectTimerPreset(autoSec, autoSegIdx);
         startRestTimer();
       }
 
@@ -2301,14 +2304,18 @@
       }
     }
 
-    function setTimer(seconds, segIdx, btnEl) {
-      document.querySelectorAll('.timer-seg-btn').forEach(b => b.classList.remove('active'));
-      if (btnEl) btnEl.classList.add('active');
+    function selectTimerPreset(seconds, segIdx, btnEl) {
+      const segBtns = document.querySelectorAll('.timer-seg-btn');
+      segBtns.forEach((b, i) => b.classList.toggle('active', btnEl ? (b === btnEl) : (i === segIdx)));
       const slider = document.getElementById('timer-segment-slider');
       if (slider) slider.style.transform = `translateX(${segIdx * 100}%)`;
       timerDuration = seconds;
       timerRemaining = seconds;
       updateTimerDisplay();
+    }
+
+    function setTimer(seconds, segIdx, btnEl) {
+      selectTimerPreset(seconds, segIdx, btnEl);
       if (timerRunning) {
         clearInterval(timerInterval);
         timerRunning = false;
